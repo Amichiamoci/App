@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <!-- Docker restores before copying the Razor components that use the ASP.NET web assets. -->
+    <RequiresAspNetWebAssets>true</RequiresAspNetWebAssets>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>Amichiamoci.App</UserSecretsId>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="AspNet.Security.OAuth.GitHub" Version="11.0.1" />
+    <PackageReference Include="CodiceFiscale" Version="2.0.2" />
+    <PackageReference Include="Markdig" Version="1.8.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.Facebook" Version="11.0.1" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="11.0.1" />
+    <!-- Replace the vulnerable version required by the OpenID Connect libraries (GHSA-jhxf-6qff-p2jg). -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Caching.Hybrid" Version="11.1.0" />
+    <PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="11.0.1" />
+    <PackageReference Include="Sidio.Sitemap.AspNetCore" Version="3.1.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- CodiceFiscale 2.0.2 reads these files from the output folder but its package does not include them. -->
+    <Content Update="data/*.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="data/LICENSE" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Browsers would otherwise misread the accented letters of robots.txt and llms.txt. -->
+    <StaticWebAssetContentTypeMapping Include="text/plain%3B charset=utf-8" Pattern="*.txt" Priority="1" />
+  </ItemGroup>
+</Project>

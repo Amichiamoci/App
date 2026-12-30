@@ -1,0 +1,92 @@
+@model ParticipationPage
+@{
+    ViewData["Title"] = Model.Title;
+}
+<section class="form-page">
+    <h1 class="icon-title">
+        <span class="tile tone-purple">
+            <i class="icon ti ti-shirt-sport" aria-hidden="true"></i>
+        </span>
+        @Model.Title · @Model.Person.Name
+    </h1>
+    @if (!Model.Edition.AcceptsRegistrations)
+    {
+        <p class="alert alert-info">
+            Le iscrizioni sono chiuse.
+        </p>
+        <a class="btn" asp-action="Index">
+            Indietro
+        </a>
+    }
+    else
+    {
+        <form
+            asp-action="Participate"
+            asp-route-id="@Model.Person.Id"
+            method="post"
+            enctype="multipart/form-data"
+            class="card card-body tone-purple"
+            hx-boost="false"
+            data-confirm="Confermare l’iscrizione?"
+        >
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+            <div class="form-floating mb-3">
+                <select
+                    asp-for="Form.ParishId"
+                    asp-items="@(new SelectList(Model.Edition.Parishes, nameof(Parish.Id), nameof(Parish.Name)))"
+                    class="form-select"
+                >
+                    <option value="">
+                        Seleziona
+                    </option>
+                </select>
+                <label asp-for="Form.ParishId"></label>
+                <span asp-validation-for="Form.ParishId" class="text-danger"></span>
+            </div>
+            <div class="form-floating mb-3">
+                <select asp-for="Form.ShirtSize" asp-items="@(new SelectList(Model.Edition.ShirtSizes))" class="form-select">
+                    <option value="">
+                        Seleziona
+                    </option>
+                </select>
+                <label asp-for="Form.ShirtSize"></label>
+                <span asp-validation-for="Form.ShirtSize" class="text-danger"></span>
+            </div>
+            @if (Model.Guardians.Length > 0)
+            {
+                <div class="form-floating mb-3">
+                    <select
+                        asp-for="Form.GuardianId"
+                        asp-items="@(new SelectList(Model.Guardians, nameof(Person.Id), nameof(Person.Name)))"
+                        class="form-select"
+                    >
+                        <option value="">
+                            @(Model.Person.Participation?.GuardianId is null ? "Nessun tutore" : "Mantieni il tutore registrato")
+                        </option>
+                    </select>
+                    <label asp-for="Form.GuardianId"></label>
+                    <span asp-validation-for="Form.GuardianId" class="text-danger"></span>
+                </div>
+            }
+            @Html.EditorFor(page => page.Form.Files, new
+            {
+                Help = Model.Person.Participation?.HasCertificate == true
+                    ? "Il certificato attuale verrà mantenuto se non ne alleghi uno nuovo."
+                    : null
+            })
+            @if (Model.Person.Participation is null)
+            {
+                @Html.EditorFor(page => page.Form.PrivacyRead)
+            }
+            <div class="d-flex flex-wrap gap-2">
+                <button class="btn btn-primary">
+                    <i class="icon ti ti-confetti" aria-hidden="true"></i>
+                    Salva iscrizione
+                </button>
+                <a class="btn" asp-action="Index">
+                    Indietro
+                </a>
+            </div>
+        </form>
+    }
+</section>

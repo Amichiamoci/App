@@ -1,0 +1,61 @@
+name: Tests (Docker)
+
+on:
+  # Runs called by other workflows do not count for the badge in the README.
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  dotnet:
+    name: Test the app
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Run the .NET tests
+        run: |
+          docker run --rm -v "$PWD:/repo:ro" mcr.microsoft.com/dotnet/sdk:11.0 \
+            sh -c 'cp -r /repo/app /repo/tests /tmp/ && dotnet test /tmp/tests'
+
+  containers:
+    name: Test the containers
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      COMPOSE_FILE: dev/docker-compose.yml
+      COMPOSE_ENV_FILES: dev/.env
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          submodules: true
+
+      - name: Start the development containers
+        run: docker compose up --build --wait
+
+      - name: Test VirtualFS
+        run: docker compose exec -T files php tests/specification.php
+
+      - name: Check the pages in a browser
+        run: |
+          docker build -f app/Dockerfile --target assets -t amichiamoci-assets .
+          docker run --rm --network "container:$(docker compose ps -q app)" -v "$PWD/tests:/build/tests:ro" amichiamoci-assets sh -ec '
+            npx playwright install --with-deps chromium >/dev/null
+            for check in interface first-visit account game; do
+              node "tests/browser/$check.cjs"
+            done'
+
+      - name: Show the container logs
+        if: failure()
+        run: docker compose logs --tail 200

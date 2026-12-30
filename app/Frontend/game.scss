@@ -1,0 +1,219 @@
+// Balloons, shared by the game and the offline page
+
+.balloon {
+    --balloon-size: clamp(4.5rem, 19vmin, 7rem);
+    position: relative;
+    display: block;
+    width: var(--balloon-size);
+    height: var(--balloon-size);
+    padding: 0;
+    border: 1px solid rgb(0 0 0 / 35%);
+    border-radius: 50%;
+    background: var(--balloon-color, #fff);
+    box-shadow: inset -.4rem -.5rem 1rem rgb(0 0 0 / 15%);
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    // The string.
+    &::after {
+        content: "";
+        position: absolute;
+        inset-block-start: 100%;
+        inset-inline-start: 50%;
+        height: 60%;
+        border-inline-start: 1px solid currentColor;
+    }
+
+    &:focus-visible {
+        outline: 3px solid var(--tblr-primary);
+        outline-offset: 2px;
+    }
+}
+
+// Offline page
+
+.offline {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    padding: 1.5rem;
+    text-align: center;
+
+    :is(h1, p) {
+        margin: 0;
+    }
+}
+
+.balloon-link {
+    margin-block: 1.5rem 4rem;
+    color: var(--tblr-secondary-color);
+    animation: float 4s ease-in-out infinite alternate;
+
+    // Keep the square app icon inside the balloon.
+    img {
+        padding: 14%;
+    }
+}
+
+@keyframes float {
+    from {
+        transform: translate(-.75rem, .5rem);
+    }
+
+    to {
+        transform: translate(.75rem, -.5rem);
+    }
+}
+
+// Game
+
+.game {
+    --sky: #c5f0fa;
+    --sky-text: #0b1f5c;
+    height: 100dvh;
+    padding: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+    background: var(--sky);
+    color: var(--sky-text);
+    transition: background-color 1s;
+    user-select: none;
+
+    &.night {
+        --sky: #0a2347;
+        --sky-text: #e4e4f4;
+    }
+}
+
+.game-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: calc(.5rem + env(safe-area-inset-top)) 1rem .5rem;
+    border-bottom: 1px solid currentColor;
+}
+
+#mistakes {
+    letter-spacing: .25rem;
+}
+
+.sky {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    // Quick taps must not zoom or scroll the page.
+    touch-action: none;
+
+    .balloon {
+        position: absolute;
+        inset: 0 auto auto 0;
+        color: inherit;
+        cursor: crosshair;
+        will-change: translate;
+    }
+
+    .popped {
+        pointer-events: none;
+        transition: translate .7s ease-in;
+    }
+}
+
+.sun, .moon, .stars {
+    position: absolute;
+    transition: opacity 1s;
+}
+
+.sun, .moon {
+    width: 6rem;
+    height: 6rem;
+    border-radius: 50%;
+}
+
+.sun {
+    inset: 8% auto auto 10%;
+    background: #fcc11a;
+    box-shadow: 0 0 2.5rem #fcc11a;
+}
+
+.moon {
+    inset: 14% 10% auto auto;
+    // A crescent is the edge of a circle that hides behind another one.
+    box-shadow: inset -1.6rem .4rem 0 #f8f8f0;
+}
+
+.stars {
+    inset: 0;
+
+    span {
+        position: absolute;
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: #f9de8f;
+    }
+}
+
+.game:not(.night) :is(.moon, .stars), .night .sun {
+    opacity: 0;
+}
+
+.cloud {
+    position: absolute;
+    inset: 22% auto auto -9rem;
+    width: 8rem;
+    height: 2.5rem;
+    border-radius: 2.5rem;
+    background: #fff;
+    opacity: .75;
+    animation: drift 70s linear infinite;
+
+    &::before {
+        content: "";
+        position: absolute;
+        inset: -1.6rem auto auto 2rem;
+        width: 3.6rem;
+        height: 3.6rem;
+        border-radius: 50%;
+        background: inherit;
+    }
+
+    & + .cloud {
+        inset-block-start: 48%;
+        scale: .7;
+        animation-delay: -25s;
+    }
+
+    & + .cloud + .cloud {
+        inset-block-start: 72%;
+        scale: 1.15;
+        animation-delay: -50s;
+    }
+}
+
+.night .cloud {
+    opacity: .25;
+}
+
+@keyframes drift {
+    to {
+        transform: translateX(calc(100vw + 18rem));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cloud, .balloon-link {
+        animation: none;
+    }
+
+    .cloud {
+        inset-inline-start: 30%;
+    }
+}

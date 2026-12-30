@@ -1,0 +1,123 @@
+name: Publish Docker release images
+
+# A release always builds both images.
+# The nightly workflow calls this one to build only the images whose sources changed.
+on:
+  release:
+    types: [published]
+  workflow_call:
+    secrets:
+      DOCKER_HUB_PASSWORD:
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  DOCKER_USERNAME: amichiamoci
+  SOURCES_LABEL: it.amichiamoci.sources
+
+jobs:
+  test:
+    uses: ./.github/workflows/tests.yml
+
+  docker:
+    name: Build and publish ${{ matrix.image }}
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    permissions:
+      contents: read
+      packages: write
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: app
+            title: Amichiamoci App
+            description: App web della manifestazione Amichiamoci
+            context: .
+            dockerfile: app/Dockerfile
+            # Everything that the image is built from.
+            sources: app dev/licenses.cs .dockerignore
+          - image: app-files
+            title: Amichiamoci VirtualFS
+            description: Archivio dei documenti dell’app Amichiamoci
+            context: fs-microservice
+            dockerfile: fs-microservice/Dockerfile
+            sources: fs-microservice
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          submodules: true
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Log in to Docker Hub
+        uses: docker/login-action@v4
+        with:
+          username: ${{ env.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_HUB_PASSWORD }}
+
+      # Each image carries the hash of its sources.
+      # Comparing it with the published image, instead of the previous commit, also covers failed runs and pushes of several commits.
+      - name: Compare the sources with the nightly image
+        id: sources
+        # Unlike the default, this also stops when a command inside a pipe fails.
+        shell: bash
+        env:
+          IMAGE: ${{ matrix.image }}
+          SOURCES: ${{ matrix.sources }}
+        run: |
+          read -ra paths <<<"$SOURCES"
+          hash="$(git ls-tree HEAD -- "${paths[@]}" | sha256sum | cut -d' ' -f1)"
+          changed=false
+          for registry in ghcr.io docker.io; do
+            published="$(docker buildx imagetools inspect "$registry/$DOCKER_USERNAME/$IMAGE:nightly" --format '{{json .Image}}' \
+              | jq -r --arg label "$SOURCES_LABEL" '.config.Labels[$label] // empty' || true)"
+            if [[ "$published" != "$hash" ]]; then
+              changed=true
+            fi
+          done
+          echo "hash=$hash" >> "$GITHUB_OUTPUT"
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+          echo "$IMAGE: sources changed since the last nightly image: $changed" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Extract metadata for Docker
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: |
+            ghcr.io/${{ env.DOCKER_USERNAME }}/${{ matrix.image }}
+            ${{ env.DOCKER_USERNAME }}/${{ matrix.image }}
+          flavor: latest=false
+          tags: |
+            type=raw,value=nightly,enable=${{ github.event_name != 'release' }}
+            type=raw,value=latest,enable=${{ github.event_name == 'release' && !github.event.release.prerelease }}
+            type=ref,event=tag,enable=${{ github.event_name == 'release' }}
+          labels: |
+            org.opencontainers.image.title=${{ matrix.title }}
+            org.opencontainers.image.description=${{ matrix.description }}
+            org.opencontainers.image.vendor=Amichiamoci
+            ${{ env.SOURCES_LABEL }}=${{ steps.sources.outputs.hash }}
+
+      - name: Build and push Docker image
+        if: github.event_name == 'release' || steps.sources.outputs.changed == 'true'
+        uses: docker/build-push-action@v7
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.dockerfile }}
+          pull: true
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}

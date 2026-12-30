@@ -1,0 +1,22 @@
+name: Publish Docker nightly images
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+# A newer push replaces the run in progress, so an older image never overwrites a newer one.
+concurrency:
+  group: docker-nightly
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    uses: ./.github/workflows/docker.yml
+    secrets:
+      DOCKER_HUB_PASSWORD: ${{ secrets.DOCKER_HUB_PASSWORD }}

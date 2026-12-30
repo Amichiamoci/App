@@ -1,0 +1,33 @@
+@{
+    (string Value, string Label, string Icon, string Color)[] themes =
+    [
+        ("system", "Automatico", "device-mobile", "text-teal"),
+        ("light", "Chiaro", "sun-filled", "text-orange"),
+        ("dark", "Scuro", "moon-filled", "text-purple")
+    ];
+}
+@* The browser opens and closes this dialog by itself. Frontend/theme.js applies the choice. *@
+<dialog id="theme-dialog" popover class="bg-body text-body" aria-labelledby="theme-title">
+    <h2 id="theme-title">
+        Scegli il tema
+    </h2>
+    <div class="d-grid gap-2">
+        @foreach (var (value, label, icon, color) in themes)
+        {
+            <button
+                type="button"
+                class="btn justify-content-start gap-2"
+                value="@value"
+                data-theme-choice
+                popovertarget="theme-dialog"
+                popovertargetaction="hide"
+            >
+                <i class="icon ti ti-@icon @color" aria-hidden="true"></i>
+                @label
+            </button>
+        }
+        <button type="button" class="btn btn-link" popovertarget="theme-dialog" popovertargetaction="hide">
+            Annulla
+        </button>
+    </div>
+</dialog>

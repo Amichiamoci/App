@@ -1,0 +1,942 @@
+@use "sass:list";
+@use "sass:map";
+
+$font-family: "Inter Variable";
+$touch-target: 44px;
+$mobile-breakpoint: 54rem;
+$panel-radius: 1rem;
+$divider: 1px solid var(--tblr-border-color);
+$outline: 2px solid var(--ink);
+$display-font: "Lilita One", $font-family, system-ui, sans-serif;
+
+// The colors of the logo and light blue, each with the readable color for its text, a lighter version for the dark theme and a contrasting color for its icon.
+$tones: (
+    "purple": (#7f0184, #fff, #a83bb0, #ffe500),
+    "navy": (#123068, #fff, #2f5fb8, #ffe500),
+    "teal": (#19b9c3, #14142b, #19b9c3, #7f0184),
+    "green": (#00bf01, #14142b, #1fc820, #fff),
+    "yellow": (#ffe500, #14142b, #ffe500, #be0003),
+    "orange": (#fb8311, #14142b, #fb8311, #fff),
+    "red": (#be0003, #fff, #d6282b, #ffe500),
+    "azure": (#5cc3ff, #14142b, #5cc3ff, #2b1a7a)
+);
+
+// Decorations use only the colors of the logo, without the extra ones.
+$logo-tones: map.remove($tones, "azure");
+
+$digit-tones: "purple", "green", "orange", "red";
+
+// Colors
+
+:root {
+    --ink: #14142b;
+    --tone: #fb8311;
+    --tone-ink: #14142b;
+    --tone-icon: #fff;
+    --tblr-primary: #7f0184;
+    --tblr-primary-rgb: 127, 1, 132;
+    --tblr-link-color: #0b5cad;
+    --tblr-link-color-rgb: 11, 92, 173;
+    --tblr-link-hover-color: #123068;
+    --tblr-link-hover-color-rgb: 18, 48, 104;
+    --tblr-body-bg: #f3f5ff;
+    --tblr-border-color: #c9cfe8;
+}
+
+[data-bs-theme="dark"] {
+    --ink: #030d18;
+    --tblr-primary: #e08be6;
+    --tblr-primary-rgb: 224, 139, 230;
+    --tblr-link-color: #7cc8ff;
+    --tblr-link-color-rgb: 124, 200, 255;
+    --tblr-link-hover-color: #ffe500;
+    --tblr-link-hover-color-rgb: 255, 229, 0;
+    --tblr-body-bg: #081a2e;
+    --tblr-bg-surface: #0f2c4a;
+    --tblr-bg-surface-secondary: #183c61;
+    --tblr-bg-forms: #0b223b;
+    --tblr-card-bg: #0f2c4a;
+    --tblr-border-color: #2f5a86;
+}
+
+@mixin tone($name) {
+    $colors: map.get($tones, $name);
+    --tone: #{list.nth($colors, 1)};
+    --tone-ink: #{list.nth($colors, 2)};
+    --tone-icon: #{list.nth($colors, 4)};
+
+    [data-bs-theme="dark"] & {
+        --tone: #{list.nth($colors, 3)};
+    }
+}
+
+@each $name in map.keys($tones) {
+    .tone-#{$name} {
+        @include tone($name);
+    }
+}
+
+// Lists without a meaningful color go through all of them.
+@each $name in map.keys($logo-tones) {
+    $position: list.index(map.keys($logo-tones), $name);
+
+    .tone-cycle > :nth-child(#{list.length($logo-tones)}n + #{$position}) {
+        @include tone($name);
+    }
+}
+
+// Typography and page layout
+
+@font-face {
+    font-family: $font-family;
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2");
+}
+
+:root {
+    color-scheme: light dark;
+
+    @each $scheme in dark, light {
+        &:has(> head > meta[name="color-scheme"][content="#{$scheme}"]) {
+            color-scheme: $scheme;
+        }
+    }
+}
+
+h1, h2, h3, .h1, .h2, .h3 {
+    font-family: $display-font;
+    font-weight: 400;
+    letter-spacing: .01em;
+}
+
+h1 {
+    font-size: clamp(1.8rem, 1.5rem + 1.6vw, 2.5rem);
+    line-height: 1.1;
+}
+
+h2 {
+    font-size: 1.5rem;
+    line-height: 1.2;
+
+    .icon {
+        width: auto;
+        height: auto;
+        margin-inline-end: .15em;
+        font-size: 1.15em;
+        vertical-align: -.12em;
+    }
+}
+
+html {
+    overscroll-behavior-y: contain;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    // Grow with the content, so that the space for the mobile navigation stays below it.
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    font-family: $font-family, system-ui, sans-serif;
+    overflow-wrap: anywhere;
+}
+
+// Links underline their text but not their icon.
+.icon.ti::before {
+    display: inline-block;
+}
+
+.skip-link:focus-visible {
+    position: fixed;
+    inset-block-start: .5rem;
+    inset-inline-start: .5rem;
+    z-index: 1030;
+    padding: .65rem 1rem;
+    background: var(--tblr-bg-surface);
+    color: var(--tblr-body-color);
+}
+
+.site-header {
+    background: var(--tblr-bg-surface);
+
+    // A stripe with the colors of the logo.
+    &::after {
+        content: "";
+        display: block;
+        height: .4rem;
+        $stops: ();
+
+        @each $name, $colors in $logo-tones {
+            $start: calc((list.index(map.keys($logo-tones), $name) - 1) * 100% / list.length($logo-tones));
+            $end: calc(list.index(map.keys($logo-tones), $name) * 100% / list.length($logo-tones));
+            $stops: list.append($stops, list.nth($colors, 1) $start $end, comma);
+        }
+
+        background: linear-gradient(90deg, $stops);
+    }
+}
+
+.header-inner {
+    min-height: 4.25rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.content {
+    flex: 1;
+    padding-block: 1.5rem 2.5rem;
+    // Cards place their colored block between themselves and the page.
+    isolation: isolate;
+    overflow-x: clip;
+}
+
+.site-footer {
+    border-top: $divider;
+    background: var(--tblr-bg-surface);
+}
+
+.content-section {
+    margin-block: 1.8rem;
+}
+
+.section-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: .7rem;
+    gap: .75rem;
+
+    :is(h1, h2) {
+        margin: 0;
+    }
+}
+
+.icon-title {
+    display: flex;
+    align-items: center;
+    gap: .85rem;
+    margin-bottom: 1.25rem;
+}
+
+.section-heading .icon-title {
+    margin: 0;
+}
+
+.empty-state {
+    position: relative;
+    border: 2px dashed var(--tblr-border-color);
+    border-radius: $panel-radius;
+    padding: 1.1rem 1.1rem 1.1rem 4.5rem;
+
+    // Three small blocks, like the ones behind the logo.
+    &::before {
+        content: "";
+        position: absolute;
+        inset: 1.1rem auto auto 1.2rem;
+        width: 1rem;
+        height: 1rem;
+        border-radius: .25rem;
+        background: #19b9c3;
+        box-shadow: 1rem -.35rem 0 .1rem #ffe500, .55rem .55rem 0 .05rem #fb8311;
+        rotate: -6deg;
+    }
+}
+
+// Colored pieces
+
+.tile, .date-tile, .big-number span {
+    border: $outline;
+    background: var(--tone);
+    color: var(--tone-ink);
+    rotate: -4deg;
+}
+
+.tile {
+    flex-shrink: 0;
+    display: inline-grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: .8rem;
+
+    .icon {
+        // Sets the size of the box together with the glyph, which is off center in a smaller box.
+        // Keep a whole number of pixels: with a fraction, browsers round the glyph one pixel up.
+        --tblr-icon-size: 1.75rem;
+        margin: 0;
+        color: var(--tone-icon);
+    }
+}
+
+.initials {
+    font: 1.15rem $display-font;
+}
+
+.tone-text {
+    color: var(--tone);
+}
+
+.sticker {
+    display: inline-block;
+    padding: .2rem .7rem;
+    border: $outline;
+    border-radius: .6rem;
+    background: var(--tone);
+    color: var(--tone-ink);
+    font-weight: 700;
+    rotate: -1.5deg;
+}
+
+.card-heading {
+    display: flex;
+    align-items: center;
+    gap: .8rem;
+    margin-bottom: .9rem;
+
+    :is(h2, h3) {
+        margin: 0;
+        font-size: 1.3rem;
+    }
+}
+
+.date-tile {
+    flex-shrink: 0;
+    display: grid;
+    width: 3.4rem;
+    border-radius: .8rem;
+    padding-block: .3rem;
+    text-align: center;
+    font-size: .8rem;
+    font-weight: 700;
+    line-height: 1.1;
+    text-transform: uppercase;
+
+    strong {
+        font: 1.7rem / 1 $display-font;
+    }
+}
+
+.big-number {
+    --size: clamp(3.6rem, 19vw, 6.5rem);
+    display: flex;
+
+    span {
+        display: grid;
+        place-items: center;
+        width: var(--size);
+        aspect-ratio: 1;
+        margin-inline-end: calc(var(--size) * -.06);
+        border: 0;
+        border-radius: calc(var(--size) * .18);
+        color: #fff;
+        font: calc(var(--size) * 1.06) / 1 $display-font;
+        // White letters with a black outline, as in the logo.
+        -webkit-text-stroke: .11em #000;
+        paint-order: stroke fill;
+
+        @each $name in $digit-tones {
+            &:nth-child(4n + #{list.index($digit-tones, $name)}) {
+                @include tone($name);
+            }
+        }
+
+        &:nth-child(even) {
+            rotate: 5deg;
+            translate: 0 6%;
+        }
+    }
+}
+
+.hero {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .9rem 2rem;
+    padding: 1rem;
+    border: $outline;
+    border-radius: 1.25rem;
+    background: #123068;
+    color: #fff;
+    overflow: hidden;
+
+    // Confetti.
+    &::before {
+        content: "";
+        position: absolute;
+        // The bottom corner is free on phones, where the motto fills the top.
+        inset: auto 1.2rem .9rem auto;
+        width: .7rem;
+        height: .7rem;
+        border-radius: .2rem;
+        background: #ffe500;
+        box-shadow:
+            -2.2rem .3rem 0 -.1rem #19b9c3,
+            -.7rem -1.8rem 0 0 #fb8311,
+            -3.4rem -1.2rem 0 -.15rem #fff;
+        rotate: 14deg;
+    }
+
+    > * {
+        position: relative;
+    }
+
+    h1 {
+        display: flex;
+        align-items: center;
+        gap: 1.1rem;
+        margin: 0;
+        font-size: clamp(1.25rem, 5vw, 2rem);
+    }
+
+    .big-number {
+        --size: clamp(2.6rem, 11.5vw, 4rem);
+    }
+
+    // The smaller version for visitors who already saw the banner.
+    &.compact {
+        padding-block: .6rem;
+
+        &::before, .btn:not(.btn-primary) {
+            display: none;
+        }
+
+        h1 {
+            font-size: 1.15rem;
+        }
+
+        .big-number {
+            --size: 1.9rem;
+        }
+    }
+}
+
+.hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .6rem;
+}
+
+.motto {
+    color: #fff;
+}
+
+.notice {
+    border: $outline;
+    background: #00bf01;
+    color: #14142b;
+    font-weight: 700;
+}
+
+.points {
+    font: 1.25rem $display-font;
+}
+
+.rank {
+    display: inline-grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    font: 1.1rem $display-font;
+
+    @each $position, $metal in (1: #ffd21f, 2: #cfd6e4, 3: #e59a5b) {
+        &[data-position="#{$position}"] {
+            border: 2px solid #14142b;
+            border-radius: 50%;
+            background: $metal;
+            color: #14142b;
+        }
+    }
+}
+
+// Cards sit on a tilted block of their color, like the letters of the logo.
+.card {
+    border: $outline;
+    border-radius: $panel-radius;
+    box-shadow: none;
+
+    &::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: .1rem -.3rem -.4rem -.1rem;
+        border-radius: $panel-radius;
+        background: var(--tone);
+        rotate: 1.2deg;
+    }
+}
+
+// A wide or tall block needs a smaller angle to stay close to its card.
+.form-page .card::before, .card:has(table)::before, .card.filters::before, details.card::before {
+    rotate: .4deg;
+}
+
+// An open list is too tall for a tilted block.
+details.card[open]::before {
+    rotate: none;
+}
+
+.table {
+    margin: 0;
+}
+
+.credits-list {
+    columns: 17rem;
+    column-gap: 2rem;
+    margin: 0;
+    padding: 0 1rem 1rem;
+    list-style: none;
+
+    li {
+        padding-block: .5rem;
+        border-top: $divider;
+        break-inside: avoid;
+    }
+
+    span {
+        display: block;
+        font-size: .85rem;
+    }
+}
+
+.card > summary {
+    font: 1.2rem $display-font;
+}
+
+// Navigation
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    min-height: $touch-target;
+
+    img {
+        object-fit: contain;
+        border-radius: .4rem;
+        padding: .25rem;
+    }
+}
+
+.main-nav {
+    ul {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: .15rem;
+    }
+
+    a {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: .35rem;
+        color: var(--tblr-body-color);
+        min-height: $touch-target;
+        padding: .35rem .65rem;
+        border-radius: var(--tblr-border-radius);
+        text-decoration: none;
+
+        &:hover {
+            background: var(--tblr-bg-surface-secondary);
+        }
+
+        &:focus-visible {
+            outline: 2px solid currentColor;
+            outline-offset: -2px;
+        }
+
+        &[aria-current="page"] {
+            font-weight: 800;
+            background: #ffe500;
+            color: #14142b;
+        }
+    }
+}
+
+// Matches and quick links
+
+.match-grid, .quick-links {
+    display: grid;
+    gap: 1.25rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+}
+
+.quick-link {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-content: center;
+    align-items: center;
+    column-gap: .9rem;
+    padding: 1rem;
+    color: var(--tblr-body-color);
+    text-align: start;
+
+    .tile {
+        grid-row: 1 / span 3;
+    }
+
+    strong {
+        font: 1.2rem / 1.2 $display-font;
+    }
+
+    // Without a description the title is centered on the tile.
+    strong:last-child {
+        grid-row: 1 / span 3;
+    }
+
+    > :not(.tile, strong) {
+        grid-column: 2;
+        color: var(--tblr-secondary-color);
+    }
+
+    &:hover {
+        color: var(--tblr-body-color);
+        text-decoration: none;
+    }
+
+    &:focus-visible {
+        outline: 3px solid var(--tblr-primary);
+        outline-offset: 2px;
+    }
+}
+
+.team-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    padding: 0;
+    list-style: none;
+}
+
+.match-meta, .match-team {
+    display: flex;
+    align-items: center;
+    gap: .7rem;
+}
+
+.match-meta {
+    margin-bottom: .9rem;
+    font-weight: 700;
+
+    div {
+        flex: 1;
+        min-width: 0;
+        line-height: 1.25;
+    }
+
+    .sticker {
+        max-width: 50%;
+        font-size: .8rem;
+    }
+}
+
+.match-team {
+    justify-content: space-between;
+    min-height: $touch-target;
+    border-top: $divider;
+    font-size: 1.05rem;
+    font-variant-numeric: tabular-nums;
+
+    .scores {
+        flex-shrink: 0;
+        font: 1.6rem $display-font;
+    }
+}
+
+// Venues
+
+.venue-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .25rem;
+    min-height: $touch-target;
+}
+
+venue-map {
+    display: block;
+    margin-top: .75rem;
+    min-height: 22rem;
+    border-radius: $panel-radius;
+    z-index: 0;
+}
+
+// The message shows also when the script of the map cannot load.
+venue-map:defined:not(.failed) + .map-error {
+    display: none;
+}
+
+.venue-marker {
+    border: .4rem solid #be0003;
+    border-radius: 50%;
+    background: #fff;
+}
+
+// Forms and integrations
+
+.filters {
+    display: flex;
+    flex-flow: row wrap;
+    gap: .8rem;
+
+    div {
+        flex: 1 1 10rem;
+        min-width: 0;
+    }
+}
+
+.form-page {
+    max-width: 38rem;
+}
+
+.btn, .form-control, .form-select {
+    min-height: $touch-target;
+    font-family: inherit;
+}
+
+.form-control, .form-select {
+    border-width: 2px;
+    border-radius: .7rem;
+}
+
+.form-check {
+    display: flex;
+    align-items: center;
+    min-height: $touch-target;
+
+    .form-check-input {
+        flex-shrink: 0;
+        width: 1.5rem;
+        height: 1.5rem;
+        margin-block: 0;
+        border-width: 2px;
+    }
+
+    .form-check-label {
+        margin-inline-start: .6rem;
+    }
+}
+
+// Buttons that look like links share their colors.
+.btn.btn-link {
+    color: var(--tblr-link-color);
+
+    &:hover {
+        color: var(--tblr-link-hover-color);
+    }
+}
+
+.btn:not(.btn-link) {
+    --tblr-btn-bg: var(--tblr-bg-surface);
+    --tblr-btn-hover-bg: var(--tblr-bg-surface-secondary);
+    --tblr-btn-active-bg: var(--tblr-bg-surface-secondary);
+    --tblr-btn-color: var(--tblr-body-color);
+    --tblr-btn-hover-color: var(--tblr-body-color);
+    --tblr-btn-active-color: var(--tblr-body-color);
+    border: $outline;
+    border-radius: .8rem;
+    background-image: none;
+    box-shadow: 0 3px 0 var(--ink);
+    font-weight: 700;
+
+    &:active {
+        translate: 0 3px;
+        box-shadow: none;
+    }
+
+    &:focus-visible {
+        outline: 3px solid var(--tblr-primary);
+        outline-offset: 2px;
+    }
+
+    [data-bs-theme="dark"] & {
+        --tblr-btn-bg: #1f4b78;
+        --tblr-btn-hover-bg: #2a5f95;
+        --tblr-btn-active-bg: #2a5f95;
+    }
+}
+
+.btn.btn-primary, [data-bs-theme="dark"] .btn.btn-primary {
+    --tblr-btn-bg: #fb8311;
+    --tblr-btn-hover-bg: #ffa03f;
+    --tblr-btn-active-bg: #ffa03f;
+    --tblr-btn-color: #14142b;
+    --tblr-btn-hover-color: #14142b;
+    --tblr-btn-active-color: #14142b;
+
+    .icon {
+        color: inherit !important;
+    }
+}
+
+// The logos of the login services are drawn for a white background.
+.btn.btn-provider, [data-bs-theme="dark"] .btn.btn-provider {
+    --tblr-btn-bg: #fff;
+    --tblr-btn-hover-bg: #eef0fb;
+    --tblr-btn-active-bg: #eef0fb;
+    --tblr-btn-color: #14142b;
+    --tblr-btn-hover-color: #14142b;
+    --tblr-btn-active-color: #14142b;
+    gap: .6rem;
+
+    .social {
+        height: 1.5rem;
+    }
+}
+
+// The official colors of each network.
+$networks: (
+    instagram: linear-gradient(45deg, #feda75, #fa7e1e 25%, #d62976 55%, #962fbf 80%, #4f5bd5),
+    whatsapp: #1da851,
+    tiktok: #000,
+    facebook: #0866ff,
+    youtube: #f00
+);
+
+.social-link {
+    display: grid;
+    place-items: center;
+    width: $touch-target;
+    height: $touch-target;
+
+    .icon {
+        display: grid;
+        place-items: center;
+        width: 2.4rem;
+        height: 2.4rem;
+        margin: 0;
+        border-radius: .8rem;
+        color: #fff;
+        font-size: 1.5rem;
+        transition: rotate .2s;
+    }
+
+    @each $network, $color in $networks {
+        .ti-brand-#{$network} {
+            background: $color;
+        }
+    }
+
+    .ti-brand-tiktok {
+        text-shadow: -1.5px 0 #25f4ee, 1.5px 0 #fe2c55;
+    }
+
+    &:hover {
+        text-decoration: none;
+
+        .icon {
+            rotate: -8deg;
+        }
+    }
+}
+
+.validation-summary-errors ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.input-validation-error {
+    border-color: var(--tblr-danger);
+}
+
+[data-bs-theme="dark"] {
+    --cc-bg: var(--tblr-bg-surface);
+    --cc-primary-color: var(--tblr-body-color);
+    --cc-secondary-color: var(--tblr-secondary-color);
+
+    .filepond--panel-root {
+        background: var(--tblr-bg-surface-secondary);
+    }
+
+    .filepond--drop-label {
+        color: var(--tblr-body-color);
+    }
+}
+
+dialog, .swal2-popup {
+    border: $outline !important;
+    border-radius: 1.25rem !important;
+}
+
+dialog::backdrop {
+    background: rgb(0 0 0 / 50%);
+}
+
+dialog {
+    padding: 1rem;
+    max-width: min(24rem, calc(100vw - 2rem));
+}
+
+// Movement
+
+@media (prefers-reduced-motion: no-preference) {
+    .card::before, .tile {
+        transition: rotate .25s, translate .25s;
+    }
+
+    a.card:hover::before, button.card:hover::before {
+        rotate: -1.6deg;
+    }
+
+    .card:hover .tile {
+        rotate: 6deg;
+    }
+
+    .hero:not(.compact) .big-number span {
+        animation: pop .5s cubic-bezier(.3, 1.6, .5, 1) backwards;
+
+        @for $digit from 1 through 4 {
+            &:nth-child(#{$digit}) {
+                animation-delay: $digit * .08s;
+            }
+        }
+    }
+}
+
+@keyframes pop {
+    from {
+        scale: 0;
+    }
+}
+
+// Mobile navigation
+
+@media (max-width: $mobile-breakpoint) {
+    body {
+        padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+    }
+
+    // The navigation is at the bottom, so the logo is alone in the header.
+    .header-inner {
+        justify-content: center;
+    }
+
+    // Only some pages show the footer on phones, where it takes much of the screen.
+    // Moving between pages replaces just the content, so the rule depends on what the content declares.
+    body:not(:has([data-show-footer])) .site-footer {
+        display: none;
+    }
+
+    .main-nav {
+        position: fixed;
+        inset: auto 0 0;
+        z-index: 10;
+        background: var(--tblr-bg-surface);
+        border-top: $divider;
+        padding-bottom: env(safe-area-inset-bottom);
+
+        a {
+            flex-direction: column;
+            // Keep the longest label on one line on the narrowest phones.
+            font-size: clamp(.6rem, 3vw, .72rem);
+            min-height: 3.55rem;
+            padding-inline: .1rem;
+        }
+    }
+}

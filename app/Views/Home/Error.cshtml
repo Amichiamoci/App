@@ -1,0 +1,23 @@
+@model int
+@{
+    ViewData["Title"] = "Errore";
+
+    var explanation = Model switch
+    {
+        StatusCodes.Status400BadRequest =>
+            "La richiesta è scaduta o contiene dati non validi. Ricarica la pagina e riprova.",
+        StatusCodes.Status429TooManyRequests =>
+            "Hai effettuato troppe richieste. Riprova tra qualche minuto.",
+        _ => "Torna alla pagina iniziale per continuare."
+    };
+}
+<component type="typeof(BigNumber)" render-mode="Static" param-Value="Model" />
+<h1 class="mt-3">
+    @(Model == StatusCodes.Status404NotFound ? "Pagina non trovata" : "Richiesta non riuscita")
+</h1>
+<p>
+    @explanation
+</p>
+<a class="btn btn-primary" hx-boost="false" asp-controller="Home" asp-action="Index">
+    Torna alla pagina iniziale
+</a>

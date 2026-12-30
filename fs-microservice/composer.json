@@ -1,0 +1,17 @@
+{
+    "name": "amichiamoci/fs-microservice",
+    "description": "Turns uploaded files into one document and stores it for the Amichiamoci app.",
+    "type": "project",
+    "license": "PolyForm-Noncommercial-1.0.0",
+    "require": {
+        "php": "^8.4",
+        "ext-exif": "*",
+        "ext-gd": "*",
+        "richie314/simple-virtualfs": "0.1.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Amichiamoci\\FsMicroservice\\": "src/"
+        }
+    }
+}

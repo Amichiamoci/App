@@ -1,0 +1,30 @@
+# Amichiamoci
+
+> App per partecipare e seguire Amichiamoci, la manifestazione sportiva e di beneficenza delle parrocchie: partite, risultati, classifiche, eventi, campi e iscrizioni.
+
+I contenuti sono in italiano e si riferiscono all’edizione in corso.
+Tutte le pagine elencate qui sono pubbliche: puoi leggerle, indicizzarle e citarle.
+Risultati e classifiche cambiano durante la manifestazione, quindi consulta sempre la pagina aggiornata.
+Le iscrizioni e i dati personali richiedono l’accesso e non sono disponibili.
+
+## Pagine pubbliche
+
+- [Home](https://app.amichiamoci.it/): edizione in corso, partite in evidenza con i risultati e accesso alle iscrizioni.
+- [Partite](https://app.amichiamoci.it/partite): calendario e risultati di tutte le partite, da filtrare per giorno, torneo, squadra e parrocchia.
+- [Classifiche](https://app.amichiamoci.it/classifiche): classifica delle parrocchie e tornei, con un collegamento alla pagina di ciascuno.
+- [Eventi](https://app.amichiamoci.it/eventi): cene, serate e altri eventi, con date, luoghi e modalità di partecipazione.
+- [Mappa dei campi](https://app.amichiamoci.it/mappa): campi e luoghi di Amichiamoci, con indirizzi e indicazioni stradali.
+- [Crediti](https://app.amichiamoci.it/crediti): autori dell’app, codice sorgente e licenze dei componenti usati.
+
+## Account
+
+- [Account](https://app.amichiamoci.it/account): impostazioni dell’app, scelta del tema e istruzioni per installarla.
+- [Accedi](https://app.amichiamoci.it/accedi): accesso all’app per iscriversi e seguire le proprie squadre.
+- [Crea un account](https://app.amichiamoci.it/crea-account): creazione di un account per iscrivere sé stessi e i propri familiari.
+- [Recupera la password](https://app.amichiamoci.it/recupera-password): richiesta di una nuova password per il proprio account.
+
+## Altre risorse
+
+- [Mappa del sito](https://app.amichiamoci.it/sitemap.xml): tutti gli indirizzi pubblici, comprese le pagine di ogni torneo e parrocchia.
+- [Sito di Amichiamoci](https://www.amichiamoci.it): informazioni sulla manifestazione.
+- [Privacy](https://www.amichiamoci.it/privacy): informativa sul trattamento dei dati.

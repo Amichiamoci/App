@@ -1,0 +1,13 @@
+@* Draws each digit like a letter of the logo. The page must also state the number in its text. *@
+<span class="big-number" aria-hidden="true">
+    @foreach (var digit in Value.ToString(CultureInfo.InvariantCulture))
+    {
+        <span>
+            @digit
+        </span>
+    }
+</span>
+
+@code {
+    [Parameter, EditorRequired] public required int Value { get; set; }
+}

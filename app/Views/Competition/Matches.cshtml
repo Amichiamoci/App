@@ -1,0 +1,103 @@
+@model MatchesPage
+@{
+    ViewData["Title"] = "Partite";
+
+    var filter = Model.Filter;
+    var teamName = Model.List.Matches
+        .SelectMany(match => new[] { match.HomeTeam, match.AwayTeam })
+        .FirstOrDefault(team => team.Id == filter.Team)?.Name;
+}
+<h1 class="icon-title">
+    <span class="tile tone-green">
+        <i class="icon ti ti-ball-football" aria-hidden="true"></i>
+    </span>
+    @(filter.Mine ? "Le tue partite" : teamName is not null ? $"Partite di {teamName}" : "Partite")
+</h1>
+
+<nav class="d-flex flex-wrap gap-2 mb-3" aria-label="Elenchi di partite">
+    <a class="btn" asp-action="Matches" asp-route-day="@Model.Today.ToString("O")">
+        <i class="icon ti ti-calendar-star text-orange" aria-hidden="true"></i>
+        Oggi
+    </a>
+    <a class="btn" asp-action="Matches">
+        <i class="icon ti ti-ball-football text-green" aria-hidden="true"></i>
+        Tutte
+    </a>
+    <a class="btn" hx-boost="false" asp-action="Matches" asp-route-mine="true">
+        <i class="icon ti ti-star-filled text-yellow" aria-hidden="true"></i>
+        Le tue partite
+    </a>
+</nav>
+
+@if (Model.MyTeams.Length > 0)
+{
+    <component type="typeof(TeamList)" render-mode="Static" param-Teams="Model.MyTeams" />
+}
+
+<form asp-action="Matches" method="get" class="filters card card-body flex-row mb-3">
+    @if (filter.Mine)
+    {
+        <input type="hidden" name="mine" value="true" />
+    }
+    @if (filter.Team is { } teamId)
+    {
+        <input type="hidden" name="team" value="@teamId" />
+    }
+    <div class="form-floating">
+        <input
+            id="filter-day"
+            name="day"
+            type="date"
+            value="@filter.Day?.ToString("O")"
+            class="form-control"
+            placeholder=" "
+        />
+        <label for="filter-day">
+            Giorno
+        </label>
+    </div>
+    <div class="form-floating">
+        <select
+            id="filter-tournament"
+            name="tournament"
+            asp-items="@(new SelectList(Model.List.Tournaments, nameof(Tournament.Id), nameof(Tournament.Name), filter.Tournament))"
+            class="form-select"
+        >
+            <option value="">
+                Tutti
+            </option>
+        </select>
+        <label for="filter-tournament">
+            Torneo
+        </label>
+    </div>
+    @if (!filter.Mine)
+    {
+        <div class="form-floating">
+            <select
+                id="filter-parish"
+                name="parish"
+                asp-items="@(new SelectList(Model.Edition.Parishes, nameof(Parish.Id), nameof(Parish.Name), filter.Parish))"
+                class="form-select"
+            >
+                <option value="">
+                    Tutte
+                </option>
+            </select>
+            <label for="filter-parish">
+                Parrocchia
+            </label>
+        </div>
+    }
+    <button class="btn btn-primary">
+        <i class="icon ti ti-filter" aria-hidden="true"></i>
+        Filtra
+    </button>
+</form>
+
+<component
+    type="typeof(MatchCards)"
+    render-mode="Static"
+    param-List="Model.List"
+    param-EmptyText="@("Nessuna partita corrisponde ai filtri scelti.")"
+/>

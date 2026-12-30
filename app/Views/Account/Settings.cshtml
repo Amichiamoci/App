@@ -1,0 +1,102 @@
+@model string?
+@{
+    ViewData["Title"] = "Account";
+}
+<h1 class="icon-title" data-show-footer>
+    <span class="tile tone-teal">
+        <i class="icon ti ti-user-heart" aria-hidden="true"></i>
+    </span>
+    Account
+</h1>
+@if (Model is null)
+{
+    <div class="d-flex gap-2 flex-wrap mb-3">
+        <a hx-boost="false" class="btn btn-primary" asp-action="Login">
+            Accedi
+        </a>
+        <a hx-boost="false" class="btn" asp-action="Register">
+            Crea un account
+        </a>
+    </div>
+}
+else
+{
+    <p class="text-success-emphasis text-break">
+        <i class="icon ti ti-rosette-discount-check-filled text-green" aria-hidden="true"></i>
+        Indirizzo email verificato · @Model
+    </p>
+    <div class="d-flex gap-2 flex-wrap mb-3">
+        <a hx-boost="false" class="btn" asp-action="ChangePassword">
+            Cambia password
+        </a>
+        <form asp-action="Logout" method="post" hx-boost="false">
+            <button class="btn btn-outline-danger">
+                Esci
+            </button>
+        </form>
+    </div>
+}
+<div class="quick-links">
+    <button class="card quick-link tone-purple" type="button" popovertarget="theme-dialog">
+        <span class="tile">
+            <i class="icon ti ti-palette" aria-hidden="true"></i>
+        </span>
+        <strong>
+            Scegli il tema
+        </strong>
+    </button>
+    <a class="card quick-link tone-teal" asp-controller="Home" asp-action="Map">
+        <span class="tile">
+            <i class="icon ti ti-map-pin" aria-hidden="true"></i>
+        </span>
+        <strong>
+            Mappa dei campi
+        </strong>
+    </a>
+    <a class="card quick-link tone-green" asp-controller="Home" asp-action="Privacy" target="_blank" rel="noopener noreferrer">
+        <span class="tile">
+            <i class="icon ti ti-shield-lock" aria-hidden="true"></i>
+        </span>
+        <strong>
+            Privacy
+        </strong>
+    </a>
+    <a class="card quick-link tone-red" asp-controller="Home" asp-action="Credits">
+        <span class="tile">
+            <i class="icon ti ti-heart" aria-hidden="true"></i>
+        </span>
+        <strong>
+            Crediti
+        </strong>
+    </a>
+</div>
+<section
+    class="content-section"
+    id="installazione"
+>
+    <h2>
+        <i class="icon ti ti-device-mobile-heart text-orange" aria-hidden="true"></i>
+        Installa l’app
+    </h2>
+    <p>
+        Apri il menu del browser e cerca «Installa app» o «Aggiungi alla schermata Home».
+    </p>
+    <button
+        type="button"
+        class="btn"
+        data-install
+        hidden
+        title="Opzioni di installazione"
+    >
+        Opzioni di installazione
+    </button>
+    <button
+        type="button"
+        class="btn"
+        data-update-app
+        hidden
+        title="Applica l’aggiornamento"
+    >
+        Applica l’aggiornamento
+    </button>
+</section>

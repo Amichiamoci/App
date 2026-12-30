@@ -1,0 +1,40 @@
+@model ParishPage
+@{
+    ViewData["Title"] = Model.Parish.Name;
+}
+<div class="section-heading">
+    <h1 class="icon-title">
+        <span class="tile tone-orange">
+            <i class="icon ti ti-building-church" aria-hidden="true"></i>
+        </span>
+        @Model.Parish.Name
+    </h1>
+    <a class="btn btn-primary" asp-controller="Competition" asp-action="Matches" asp-route-parish="@Model.Parish.Id">
+        Tutte le partite
+    </a>
+</div>
+<section class="content-section">
+    <h2>
+        <i class="icon ti ti-flame text-orange" aria-hidden="true"></i>
+        Partite di oggi
+    </h2>
+    <component
+        type="typeof(MatchCards)"
+        render-mode="Static"
+        param-List="Model.Today"
+        param-EmptyText="@("Nessuna partita in programma oggi.")"
+    />
+</section>
+<section class="content-section">
+    <h2>
+        <i class="icon ti ti-users-group text-purple" aria-hidden="true"></i>
+        Squadre
+    </h2>
+    @if (Model.Teams.Length == 0)
+    {
+        <p class="empty-state">
+            Nessuna squadra per questa edizione.
+        </p>
+    }
+    <component type="typeof(TeamList)" render-mode="Static" param-Teams="Model.Teams" />
+</section>

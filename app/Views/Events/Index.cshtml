@@ -1,0 +1,22 @@
+@model ScheduledEvent[]
+@{
+    ViewData["Title"] = "Eventi";
+}
+<h1 class="icon-title">
+    <span class="tile tone-red">
+        <i class="icon ti ti-confetti" aria-hidden="true"></i>
+    </span>
+    Eventi
+</h1>
+@if (Model.Length == 0)
+{
+    <p class="empty-state">
+        Nessun evento in programma.
+    </p>
+}
+<div class="match-grid tone-cycle">
+    @foreach (var item in Model)
+    {
+        <component type="typeof(EventCard)" render-mode="Static" param-Event="item" />
+    }
+</div>

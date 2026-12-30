@@ -1,0 +1,27 @@
+@using Amichiamoci.App.Configuration
+@using Amichiamoci.App.Services
+@using Microsoft.Extensions.Options
+@model List<IFormFile>
+@inject IOptions<UploadConfiguration> Uploads
+@{
+    var limits = Uploads.Value;
+}
+<label asp-for="@Model" class="form-label"></label>
+<p id="file-help" class="text-secondary">
+    PDF, foto (JPG, PNG, WebP) o un documento Word.
+    Fino a @UploadedDocument.MaxFiles file, al massimo @limits.MaxFileMegabytes MB ciascuno e @limits.MaxTotalMegabytes MB in tutto.
+    @ViewData["Help"]
+</p>
+<input
+    asp-for="@Model"
+    type="file"
+    class="form-control mb-3"
+    accept="@UploadedDocument.Accept"
+    multiple
+    required="@(ViewData["Required"] is true)"
+    aria-describedby="file-help"
+    data-upload-file-size="@limits.MaxFileBytes"
+    data-upload-total-size="@limits.MaxTotalBytes"
+    data-upload-files="@UploadedDocument.MaxFiles"
+/>
+<span asp-validation-for="@Model" class="text-danger mb-3"></span>

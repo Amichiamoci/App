@@ -1,0 +1,10 @@
+@model bool
+<div class="mb-3">
+    <div class="form-check mb-0">
+        <input asp-for="@Model" class="form-check-input" required data-msg-required="@PrivacyNotice.Missing" />
+        <label asp-for="@Model" class="form-check-label">
+            Ho letto l’<a asp-controller="Home" asp-action="Privacy" target="_blank" rel="noopener noreferrer">informativa sulla privacy</a>
+        </label>
+    </div>
+    <span asp-validation-for="@Model" class="text-danger"></span>
+</div>

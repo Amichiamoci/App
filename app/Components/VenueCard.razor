@@ -1,0 +1,38 @@
+<article id="campo-@Venue.Id">
+    <div
+        class="card card-body h-100"
+        data-venue="@Venue.Name"
+        data-lat="@(Venue.HasCoordinates ? Coordinate(Venue.Latitude) : null)"
+        data-lng="@(Venue.HasCoordinates ? Coordinate(Venue.Longitude) : null)"
+    >
+        <div class="card-heading">
+            <span class="tile">
+                <i class="icon ti ti-map-pin" aria-hidden="true"></i>
+            </span>
+            <h2 class="h3">
+                @Venue.Name
+            </h2>
+        </div>
+        <p>
+            @(Venue.Address ?? "Indirizzo non disponibile.")
+        </p>
+        @if (Venue.HasCoordinates)
+        {
+            <a  class="btn align-self-start mt-auto"
+                target="_blank"
+                rel="noopener noreferrer"
+                href="https://www.openstreetmap.org/directions?to=@(Coordinate(Venue.Latitude))%2C@(Coordinate(Venue.Longitude))"
+                title="Indicazioni per @Venue.Name su OpenStreetMap"
+            >
+                <i class="icon ti ti-route text-green" aria-hidden="true"></i>
+                Indicazioni
+            </a>
+        }
+    </div>
+</article>
+
+@code {
+    [Parameter, EditorRequired] public required Venue Venue { get; set; }
+
+    private static string? Coordinate(double? value) => value?.ToString(CultureInfo.InvariantCulture);
+}

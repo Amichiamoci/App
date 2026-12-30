@@ -1,0 +1,68 @@
+<article class="card">
+    <div class="card-body">
+        <div class="card-heading">
+            <span class="tile initials" aria-hidden="true">
+                @Initials
+            </span>
+            <h2 class="h3">
+                @Person.Name
+            </h2>
+        </div>
+        @if (Person.Participation is { } participation)
+        {
+            <p class="text-success-emphasis">
+                <i class="icon ti ti-confetti-filled text-purple" aria-hidden="true"></i>
+                Iscrizione presente · @ParishName(participation) · Taglia @participation.ShirtSize
+            </p>
+            <p class="@StatusColor(participation.HasCertificate)">
+                <i class="icon ti @StatusIcon(participation.HasCertificate)" aria-hidden="true"></i>
+                Certificato medico: @(participation.HasCertificate ? "presente" : "da allegare")
+            </p>
+        }
+        else
+        {
+            <p class="text-secondary">
+                Nessuna iscrizione per questa edizione
+            </p>
+        }
+        <p class="@StatusColor(HasValidDocument)">
+            <i class="icon ti @StatusIcon(HasValidDocument)" aria-hidden="true"></i>
+            Documento: @(!Person.HasDocument ? "da allegare" : HasValidDocument ? "presente" : "scaduto")
+        </p>
+        <div class="d-flex flex-wrap gap-2">
+            <a  class="btn"
+                href="@Links.GetPathByAction("EditPerson", "Registration", new { id = Person.Id })"
+                aria-label="Modifica l’anagrafica di @Person.Name"
+            >
+                Modifica anagrafica
+            </a>
+            @if (Edition.AcceptsRegistrations)
+            {
+                var action = Person.Participation is null ? "Iscrivi" : "Modifica iscrizione";
+                <a  class="btn btn-primary"
+                    href="@Links.GetPathByAction("Participate", "Registration", new { id = Person.Id })"
+                    aria-label="@action · @Person.Name"
+                >
+                    @action
+                </a>
+            }
+        </div>
+    </div>
+</article>
+
+@code {
+    [Parameter, EditorRequired] public required Person Person { get; set; }
+    [Parameter, EditorRequired] public required EditionStatus Edition { get; set; }
+
+    private bool HasValidDocument => Person.HasDocument && !(Person.DocumentExpiry < DateOnly.FromDateTime(DateTime.Today));
+
+    private string Initials => string.Concat(Person.FirstName.Take(1).Concat(Person.LastName.Take(1)));
+
+    private string ParishName(Participation participation) =>
+        Edition.Parishes.FirstOrDefault(parish => parish.Id == participation.ParishId)?.Name
+        ?? "Parrocchia da definire";
+
+    private static string StatusIcon(bool complete) => complete ? "ti-circle-check-filled text-green" : "ti-alert-triangle-filled text-orange";
+
+    private static string StatusColor(bool complete) => complete ? "text-success-emphasis" : "text-warning-emphasis";
+}

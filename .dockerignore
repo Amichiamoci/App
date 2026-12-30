@@ -1,12 +1,22 @@
-vendor
-var
-.env.test
-.env.local
-.gitignore
-*.md
-.github
-.vscode
-.git
-assets/vendor
-Dockerfile
-migrations/*
+# The test build needs only project sources and lockfiles.
+*
+!global.json
+!Amichiamoci.slnx
+!app
+!app/**
+!tests
+!tests/**
+**/bin
+**/obj
+**/node_modules
+**/test-results
+**/playwright-report
+app/logs
+app/wwwroot/assets
+app/wwwroot/sw.js*
+!dev/licenses.cs
+# The app uses only the banner, the icon and the edition logos from the logo repository.
+app/Frontend/logos/*
+!app/Frontend/logos/banner
+!app/Frontend/logos/icona
+!app/Frontend/logos/edizioni/*/logo.*

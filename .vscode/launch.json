@@ -2,25 +2,77 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Debug PHP and container",
-      "type": "php",
-      "request": "launch",
-      "port": 9003,
-      "pathMappings": {
-        "/app": "${workspaceFolder}"
+      "name": "Debug App",
+      "type": "coreclr",
+      "request": "attach",
+      "preLaunchTask": "Debug container and wait",
+      "postDebugTask": "Stop containers",
+      "processId": "1",
+      "pipeTransport": {
+        "pipeProgram": "docker",
+        "pipeArgs": [
+          "compose",
+          "-f",
+          "dev/docker-compose.yml",
+          "exec",
+          "-T",
+          "app"
+        ],
+        "debuggerPath": "/vsdbg/vsdbg",
+        "pipeCwd": "${workspaceFolder}",
+        "quoteArgs": false
       },
-      "log": false,
-      "preLaunchTask": "Start container (Development)",
-      "postDebugTask": "Stop container"
+      "sourceFileMap": {
+          "/build": "${workspaceFolder}/app"
+      }
     },
     {
-      "name": "Launch Production container",
+      "name": "Debug App with an existing Staff Panel",
+      "type": "coreclr",
+      "request": "attach",
+      "preLaunchTask": "Debug container with an existing Staff Panel",
+      "postDebugTask": "Stop containers with an existing Staff Panel",
+      "processId": "1",
+      "pipeTransport": {
+        "pipeProgram": "docker",
+        "pipeArgs": [
+          "compose",
+          "-f",
+          "dev/docker-compose.yml",
+          "--profile",
+          "existing-panel",
+          "exec",
+          "-T",
+          "app-existing-panel"
+        ],
+        "debuggerPath": "/vsdbg/vsdbg",
+        "pipeCwd": "${workspaceFolder}",
+        "quoteArgs": false
+      },
+      "sourceFileMap": {
+          "/build": "${workspaceFolder}/app"
+      }
+    },
+    {
+      "name": "Run tests",
+      "type": "node-terminal",
       "request": "launch",
-      "type": "node", 
-      "console": "integratedTerminal",
       "cwd": "${workspaceFolder}",
-      "preLaunchTask": "Start container (Production)",
-      "postDebugTask": "Stop container"
+      "command": "docker run --rm -v \"${workspaceFolder}:/repo:ro\" mcr.microsoft.com/dotnet/sdk:11.0 sh -c 'cp -r /repo/app /repo/tests /tmp/ && dotnet test /tmp/tests --filter ${input:testGroup}'"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "testGroup",
+      "type": "pickString",
+      "description": "Tests to run",
+      "options": [
+        { "label": "All", "value": "Amichiamoci.Tests" },
+        { "label": "Services", "value": "Tests.Services" },
+        { "label": "Website", "value": "Tests.Website" },
+        { "label": "Security", "value": "Tests.Security" }
+      ],
+      "default": "Amichiamoci.Tests"
     }
   ]
 }

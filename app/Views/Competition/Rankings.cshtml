@@ -1,0 +1,80 @@
+@model RankingsPage
+@{
+    ViewData["Title"] = "Classifiche";
+}
+<h1 class="icon-title">
+    <span class="tile tone-yellow">
+        <i class="icon ti ti-trophy" aria-hidden="true"></i>
+    </span>
+    Classifiche
+</h1>
+<section class="content-section" aria-labelledby="parishes-heading">
+    <h2 id="parishes-heading">
+        <i class="icon ti ti-building-church text-orange" aria-hidden="true"></i>
+        Parrocchie
+    </h2>
+    @if (Model.Parishes.Length == 0)
+    {
+        <p class="empty-state">
+            La classifica delle parrocchie non è ancora disponibile.
+        </p>
+    }
+    else
+    {
+        <div class="card tone-yellow">
+            <table class="table card-table" aria-labelledby="parishes-heading">
+                <thead>
+                    <tr>
+                        <th scope="col">
+                            Pos.
+                        </th>
+                        <th scope="col">
+                            Parrocchia
+                        </th>
+                        <th scope="col">
+                            Punti
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var rank in Model.Parishes)
+                    {
+                        <tr>
+                            <td>
+                                <span class="rank" data-position="@rank.RankPosition">
+                                    @rank.RankPosition
+                                </span>
+                            </td>
+                            <th scope="row">
+                                <a asp-controller="Competition" asp-action="Parish" asp-route-id="@rank.ParishId">
+                                    @rank.ParishName
+                                </a>
+                            </th>
+                            <td class="points">
+                                @(rank.Points?.ToString() ?? "—")
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+<section class="content-section" aria-labelledby="tournaments-heading">
+    <h2 id="tournaments-heading">
+        <i class="icon ti ti-tournament text-green" aria-hidden="true"></i>
+        Tornei
+    </h2>
+    @if (Model.Tournaments.Length == 0)
+    {
+        <p class="empty-state">
+            I tornei di questa edizione non sono ancora disponibili.
+        </p>
+    }
+    <div class="quick-links">
+        @foreach (var tournament in Model.Tournaments)
+        {
+            <component type="typeof(TournamentCard)" render-mode="Static" param-Tournament="tournament" />
+        }
+    </div>
+</section>

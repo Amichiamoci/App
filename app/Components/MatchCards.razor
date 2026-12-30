@@ -1,0 +1,85 @@
+@if (List.Matches.Length == 0)
+{
+    <p class="empty-state">
+        @EmptyText
+    </p>
+}
+<div class="match-grid">
+    @foreach (var match in List.Matches)
+    {
+        <article class="card match-card @match.HomeTeam.Sport.Tone">
+            <div class="card-body">
+                <div class="match-meta">
+                    <span class="tile">
+                        <i class="icon ti @match.HomeTeam.Sport.Icon" aria-hidden="true"></i>
+                    </span>
+                    <div>
+                        <span class="d-block">
+                            @match.HomeTeam.Sport.Name
+                        </span>
+                        @if (List.TournamentName(match) is { } tournament)
+                        {
+                            <a  class="text-secondary small"
+                                href="@Links.GetPathByAction("Tournament", "Competition", new { id = match.TournamentId })"
+                            >
+                                @tournament
+                            </a>
+                        }
+                    </div>
+                    <span class="sticker">
+                        @Schedule(match)
+                    </span>
+                </div>
+                @foreach (var (team, scores) in Sides(match))
+                {
+                    <div class="match-team">
+                        <a  class="fw-bold text-reset"
+                            href="@Links.GetPathByAction("Matches", "Competition", new { team = team.Id })"
+                            title="Tutte le partite di @team.Name"
+                        >
+                            @team.Name
+                        </a>
+                        <span class="scores">
+                            @string.Join(" · ", scores)
+                        </span>
+                    </div>
+                }
+                @if (match.ForfeitWinnerTeamId is { } winner)
+                {
+                    <p class="text-info-emphasis mb-0 mt-2">
+                        <i class="icon ti ti-award-filled text-yellow" aria-hidden="true"></i>
+                        Vittoria a tavolino · @(winner == match.HomeTeam.Id ? match.HomeTeam.Name : match.AwayTeam.Name)
+                    </p>
+                }
+                @if (match.Field is { } venue)
+                {
+                    <a  class="venue-link"
+                        href="@Links.GetPathByAction("Map", "Home", fragment: new FragmentString($"#campo-{venue.Id}"))"
+                        title="Vedi il campo @venue.Name sulla mappa"
+                    >
+                        <i class="icon ti ti-map-pin-filled text-red" aria-hidden="true"></i>
+                        @venue.Name
+                    </a>
+                }
+            </div>
+        </article>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public required MatchList List { get; set; }
+    [Parameter] public string EmptyText { get; set; } = "Nessuna partita da mostrare.";
+
+    private static (Team Team, IEnumerable<string> Scores)[] Sides(Match match) =>
+    [
+        (match.HomeTeam, match.Scores.Select(score => score.Home)),
+        (match.AwayTeam, match.Scores.Select(score => score.Away))
+    ];
+
+    private static string Schedule(Match match) => match switch
+    {
+        { Date: { } date, Time: { } time } => $"{date:ddd d MMM} · {time:HH:mm}",
+        { Date: { } date } => $"{date:ddd d MMM} · orario da definire",
+        _ => "Da definire"
+    };
+}

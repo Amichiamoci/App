@@ -1,0 +1,114 @@
+@model PersonPage
+@{
+    ViewData["Title"] = Model.Title;
+}
+<section class="form-page">
+    <h1 class="icon-title">
+        <span class="tile tone-purple">
+            <i class="icon ti ti-user-edit" aria-hidden="true"></i>
+        </span>
+        @Model.Title
+    </h1>
+    <form
+        asp-action="EditPerson"
+        asp-route-id="@Model.Person?.Id"
+        method="post"
+        enctype="multipart/form-data"
+        class="card card-body tone-purple"
+        hx-boost="false"
+        data-confirm="Salvare i dati anagrafici?"
+    >
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+        @if (Model.Person is not null)
+        {
+            <p class="mb-2">
+                <i class="icon ti ti-id-badge-2 text-purple" aria-hidden="true"></i>
+                Codice fiscale: @Model.Person.MaskedTaxCode
+            </p>
+            @if (Model.Age is { } age)
+            {
+                <p>
+                    <i class="icon ti ti-cake text-red" aria-hidden="true"></i>
+                    Età: @age @(age == 1 ? "anno" : "anni")
+                </p>
+            }
+            else
+            {
+                <p class="alert alert-warning">
+                    <i class="icon ti ti-alert-triangle-filled text-orange" aria-hidden="true"></i>
+                    Il codice fiscale registrato non è valido. Contatta gli organizzatori per correggerlo.
+                </p>
+            }
+        }
+        <div class="form-floating mb-3">
+            <input asp-for="Form.FirstName" class="form-control" placeholder=" " autocomplete="given-name" />
+            <label asp-for="Form.FirstName"></label>
+            <span asp-validation-for="Form.FirstName" class="text-danger"></span>
+        </div>
+        <div class="form-floating mb-3">
+            <input asp-for="Form.LastName" class="form-control" placeholder=" " autocomplete="family-name" />
+            <label asp-for="Form.LastName"></label>
+            <span asp-validation-for="Form.LastName" class="text-danger"></span>
+        </div>
+        @if (Model.Person is null)
+        {
+            <div class="form-floating mb-3">
+                <input
+                    asp-for="Form.TaxCode"
+                    class="form-control text-uppercase"
+                    placeholder=" "
+                    autocapitalize="characters"
+                    spellcheck="false"
+                    required
+                    aria-describedby="tax-code-help"
+                />
+                <label asp-for="Form.TaxCode"></label>
+                <span asp-validation-for="Form.TaxCode" class="text-danger"></span>
+            </div>
+            <p id="tax-code-help" class="text-secondary">
+                Inserisci i 16 caratteri del codice fiscale.
+            </p>
+        }
+        <div class="form-floating mb-3">
+            <input asp-for="Form.Phone" class="form-control" placeholder=" " autocomplete="tel" />
+            <label asp-for="Form.Phone"></label>
+            <span asp-validation-for="Form.Phone" class="text-danger"></span>
+        </div>
+        <div class="form-floating mb-3">
+            <select
+                asp-for="Form.DocumentTypeId"
+                asp-items="@(new SelectList(Model.Edition.DocumentTypes, nameof(DocumentType.Id), nameof(DocumentType.Label)))"
+                class="form-select"
+            >
+                <option value="">
+                    Seleziona
+                </option>
+            </select>
+            <label asp-for="Form.DocumentTypeId"></label>
+            <span asp-validation-for="Form.DocumentTypeId" class="text-danger"></span>
+        </div>
+        <div class="form-floating mb-3">
+            <input asp-for="Form.DocumentExpiry" class="form-control" placeholder=" " />
+            <label asp-for="Form.DocumentExpiry"></label>
+            <span asp-validation-for="Form.DocumentExpiry" class="text-danger"></span>
+        </div>
+        @Html.EditorFor(page => page.Form.Files, new
+        {
+            Required = Model.Person is null,
+            Help = Model.Person?.HasDocument == true ? "Il documento attuale verrà mantenuto se non ne alleghi uno nuovo." : null
+        })
+        @if (Model.Person is null)
+        {
+            @Html.EditorFor(page => page.Form.PrivacyRead)
+        }
+        <div class="d-flex flex-wrap gap-2">
+            <button class="btn btn-primary">
+                <i class="icon ti ti-device-floppy" aria-hidden="true"></i>
+                Salva anagrafica
+            </button>
+            <a class="btn" asp-action="Index">
+                Indietro
+            </a>
+        </div>
+    </form>
+</section>

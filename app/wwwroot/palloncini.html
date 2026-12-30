@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="it-IT">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+        <meta name="color-scheme" content="light dark">
+        <meta name="theme-color" content="">
+        <meta name="robots" content="noindex">
+        <script src="/assets/theme.js"></script>
+        <title>
+            Palloncini · Amichiamoci
+        </title>
+        <link rel="icon" href="/assets/brand/amichiamoci-256x256.png">
+        <link rel="stylesheet" href="/assets/site.css">
+        <link rel="stylesheet" href="/assets/game.css">
+        <script type="module" src="/assets/game.js"></script>
+    </head>
+    <body class="game">
+        <header class="game-bar">
+            <span>
+                Punti
+                <strong id="score">0</strong>
+            </span>
+            <span id="mistakes" role="img"></span>
+            <button id="pause" class="btn" type="button" disabled>
+                Pausa
+            </button>
+        </header>
+        <main id="sky" class="sky">
+            <h1 class="visually-hidden">
+                Il gioco dei palloncini
+            </h1>
+            <div class="stars"></div>
+            <div class="sun"></div>
+            <div class="moon"></div>
+            <div class="cloud"></div>
+            <div class="cloud"></div>
+            <div class="cloud"></div>
+        </main>
+        <dialog id="menu" class="border rounded-3 bg-body text-body" aria-labelledby="menu-title">
+            <h2 id="menu-title">
+                Scoppia i palloncini!
+            </h2>
+            <p id="menu-text">
+                Tocca i palloncini con i loghi di Amichiamoci prima che volino via, ma lascia andare quelli senza logo. Dopo 5 errori la partita finisce.
+            </p>
+            <p id="online" class="text-success-emphasis" role="status" hidden>
+                La connessione è tornata: puoi uscire dal gioco quando vuoi.
+            </p>
+            <div class="d-grid gap-2">
+                <button id="play" class="btn btn-primary" type="button" autofocus>
+                    Gioca
+                </button>
+                <a id="exit" class="btn" href="/">
+                    Esci
+                </a>
+            </div>
+        </dialog>
+    </body>
+</html>

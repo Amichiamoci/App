@@ -1,0 +1,10 @@
+@model MatchList
+<component
+    type="typeof(MatchCards)"
+    render-mode="Static"
+    param-List="Model"
+    param-EmptyText="@("Nessuna partita in programma in questo momento.")"
+/>
+<p class="text-secondary small mt-2 mb-0">
+    Partite iniziate nell’ultima ora o in programma nei prossimi 10 minuti · Aggiornato alle @DateTime.Now.ToString("HH:mm")
+</p>

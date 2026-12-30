@@ -1,0 +1,72 @@
+@{
+    ViewData["Title"] = "Crediti";
+}
+<div class="section-heading mb-3">
+    <h1 class="icon-title" data-show-footer>
+        <span class="tile tone-red">
+            <i class="icon ti ti-heart" aria-hidden="true"></i>
+        </span>
+        Crediti
+    </h1>
+    @* The hidden way into the balloon game when online. *@
+    <a hx-boost="false" class="btn btn-link" href="/palloncini.html" aria-label="Palloncini">
+        <i class="icon m-0 ti ti-balloon" aria-hidden="true"></i>
+    </a>
+</div>
+<div class="row row-cols-1 row-cols-md-2 g-4">
+    <section>
+        <div class="card card-body h-100 tone-orange">
+            <div class="card-heading">
+                <span class="tile">
+                    <i class="icon ti ti-users" aria-hidden="true"></i>
+                </span>
+                <h2>
+                    Chi cura l’app
+                </h2>
+            </div>
+            <p>
+                L’app è sviluppata e mantenuta dallo staff di Amichiamoci, in particolare da
+                <a target="_blank" rel="noopener noreferrer" href="https://ciucci.dev">Riccardo Ciucci</a>.
+            </p>
+            <p>
+                Hai trovato un problema o hai un’idea?
+                Scrivici!
+            </p>
+            <a class="btn align-self-start mt-auto" href="mailto:dev@@amichiamoci.it">
+                <i class="icon ti ti-mail text-orange" aria-hidden="true"></i>
+                dev@@amichiamoci.it
+            </a>
+        </div>
+    </section>
+    <section>
+        <div class="card card-body h-100 tone-teal">
+            <div class="card-heading">
+                <span class="tile">
+                    <i class="icon ti ti-code" aria-hidden="true"></i>
+                </span>
+                <h2>
+                    Codice sorgente
+                </h2>
+            </div>
+            <p>
+                Il codice è pubblico per trasparenza, con la licenza
+                <a target="_blank" rel="noopener noreferrer" href="https://github.com/Amichiamoci/App/blob/main/LICENSE.md">PolyForm Noncommercial 1.0.0</a>.
+            </p>
+            <p>
+                Puoi usarlo e modificarlo per scopi non commerciali.
+                Per ogni uso commerciale serve il nostro consenso scritto.
+            </p>
+            <a class="btn align-self-start mt-auto" target="_blank" rel="noopener noreferrer" href="https://github.com/Amichiamoci/App">
+                <i class="icon ti ti-brand-github" aria-hidden="true"></i>
+                Codice sorgente su GitHub
+            </a>
+        </div>
+    </section>
+</div>
+<h2 class="mt-5">
+    <i class="icon ti ti-puzzle text-green" aria-hidden="true"></i>
+    Componenti e licenze
+</h2>
+<p>
+    L’app esiste anche grazie al lavoro di chi ha creato questi componenti.
+</p>

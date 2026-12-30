@@ -1,0 +1,27 @@
+@model EmailForm
+@{
+    ViewData["Title"] = "Recupera password";
+}
+<section class="form-page">
+    <h1 class="icon-title" id="account-title">
+        <span class="tile tone-yellow">
+            <i class="icon ti ti-key" aria-hidden="true"></i>
+        </span>
+        Recupera password
+    </h1>
+    <p>
+        Ti invieremo un collegamento per scegliere una nuova password.
+        Puoi usarlo anche se finora hai effettuato l’accesso solo con un servizio esterno.
+    </p>
+    <form asp-action="Recover" method="post" class="card card-body tone-yellow" aria-labelledby="account-title">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+        <div class="form-floating mb-3">
+            <input asp-for="Email" class="form-control" placeholder=" " autocomplete="username" />
+            <label asp-for="Email"></label>
+            <span asp-validation-for="Email" class="text-danger"></span>
+        </div>
+        <button class="btn btn-primary align-self-start">
+            Invia il collegamento
+        </button>
+    </form>
+</section>

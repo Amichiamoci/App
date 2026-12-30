@@ -1,0 +1,21 @@
+@using Microsoft.AspNetCore.Http.Extensions
+<dialog id="login-dialog" class="bg-body text-body" aria-labelledby="login-dialog-title">
+    <h2 id="login-dialog-title">
+        <i class="icon ti ti-confetti text-orange" aria-hidden="true"></i>
+        Entra in Amichiamoci
+    </h2>
+    <p>
+        Con il tuo account puoi iscriverti alla manifestazione e seguire le partite delle tue squadre.
+    </p>
+    <form method="dialog" class="d-grid gap-2">
+        <a class="btn btn-primary" hx-boost="false" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Context.Request.GetEncodedPathAndQuery()">
+            Accedi
+        </a>
+        <a class="btn" hx-boost="false" asp-controller="Account" asp-action="Register">
+            Crea un account
+        </a>
+        <button class="btn btn-link">
+            Continua senza accedere
+        </button>
+    </form>
+</dialog>

@@ -1,0 +1,215 @@
+name: amichiamoci-v3
+
+# The test-panel profile, which dev/.env selects by default, includes a Staff Panel with invented data.
+# The existing-panel profile connects the app to another Staff Panel and reads its settings only from the untracked .env.local in the repository root.
+
+# The app and VirtualFS must enforce the same limits.
+x-upload-limits: &upload-limits
+  Uploads__MaxFileMegabytes: ${Uploads__MaxFileMegabytes:?Set the size limit of each uploaded file}
+  Uploads__MaxRequestMegabytes: ${Uploads__MaxRequestMegabytes:?Set the size limit of a whole request}
+
+# The upload network connects only the participant app and its storage service.
+services:
+  app:
+    profiles: [test-panel]
+    build: &app-build
+      context: ..
+      dockerfile: app/Dockerfile
+      args:
+        BUILD_CONFIGURATION: Debug
+    restart: unless-stopped
+    ports:
+      - 127.0.0.1:8080:80
+    environment:
+      <<: *upload-limits
+      ASPNETCORE_ENVIRONMENT: Development
+      Application__ApiBaseUrl: http://staff-panel
+      Application__PrivacyUrl: ${Application__PrivacyUrl:-https://www.amichiamoci.it/privacy}
+      Application__ApiToken: ${API_TOKEN:?Set the development API token}
+      Application__VirtualFileSystem: http://files
+      Cache__Redis: redis:6379
+      # The Staff Panel accepts only HTTPS addresses, so change the scheme to HTTP when opening an emailed link.
+      Application__PublicBaseUrl: https://localhost:8080
+      DataProtection__Secrets__0: ${DATA_PROTECTION_SECRET:?Set the development sign-in secret}
+      Android__PackageName: ${Android__PackageName:-}
+      Android__CertificateFingerprints: ${Android__CertificateFingerprints:-}
+      SocialLinks__Instagram: ${SocialLinks__Instagram:-}
+      SocialLinks__WhatsApp: ${SocialLinks__WhatsApp:-}
+      SocialLinks__TikTok: ${SocialLinks__TikTok:-}
+      SocialLinks__Facebook: ${SocialLinks__Facebook:-}
+      SocialLinks__YouTube: ${SocialLinks__YouTube:-}
+      Recaptcha__SiteKey: ${Recaptcha__SiteKey:-}
+      Recaptcha__SecretKey: ${Recaptcha__SecretKey:-}
+      Social__Google__ClientId: ${Social__Google__ClientId:-}
+      Social__Google__ClientSecret: ${Social__Google__ClientSecret:-}
+      Social__GitHub__ClientId: ${Social__GitHub__ClientId:-}
+      Social__GitHub__ClientSecret: ${Social__GitHub__ClientSecret:-}
+      Social__Facebook__ClientId: ${Social__Facebook__ClientId:-}
+      Social__Facebook__ClientSecret: ${Social__Facebook__ClientSecret:-}
+    cap_add: [SYS_PTRACE]
+    volumes:
+      - app_logs:/amichiamoci/logs
+    networks:
+      - web_network
+      - staff_panel_network
+      - upload_network
+      - cache_network
+    depends_on:
+      staff-panel:
+        condition: service_healthy
+      files:
+        condition: service_healthy
+
+  files:
+    profiles: [test-panel]
+    build: ../fs-microservice
+    networks:
+      - upload_network
+    environment:
+      <<: *upload-limits
+      VFS_DRIVE_CLIENT_ID: ${VFS_DRIVE_CLIENT_ID:-}
+      VFS_DRIVE_CLIENT_SECRET: ${VFS_DRIVE_CLIENT_SECRET:-}
+      VFS_DRIVE_REFRESH_TOKEN: ${VFS_DRIVE_REFRESH_TOKEN:-}
+      VFS_DRIVE_FOLDER: ${VFS_DRIVE_FOLDER:-}
+      VFS_DRIVE_BASE_KEY: ${VFS_DRIVE_BASE_KEY:-}
+    volumes:
+      - app_uploads:/data/files
+    mem_limit: 640m
+
+  app-existing-panel:
+    profiles: [existing-panel]
+    build: *app-build
+    restart: unless-stopped
+    ports:
+      - 127.0.0.1:8080:80
+    env_file: ../.env.local
+    # These values describe the containers, so they prevail over the file.
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      Application__VirtualFileSystem: http://files-existing-panel
+      Cache__Redis: redis:6379
+      Application__PublicBaseUrl: https://localhost:8080
+    # Reach a Staff Panel that runs on this computer at host.docker.internal.
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    cap_add: [SYS_PTRACE]
+    volumes:
+      - existing_panel_logs:/amichiamoci/logs
+    networks:
+      - web_network
+      - upload_network
+      - cache_network
+    depends_on:
+      files-existing-panel:
+        condition: service_healthy
+
+  files-existing-panel:
+    profiles: [existing-panel]
+    build: ../fs-microservice
+    env_file: ../.env.local
+    networks:
+      - upload_network
+    # Keep these documents when the test data is deleted.
+    volumes:
+      - existing_panel_uploads:/data/files
+    mem_limit: 640m
+
+  # Optional: the app reads from the Staff API when this container is stopped.
+  redis:
+    profiles: [test-panel, existing-panel]
+    image: redis:8.8.6-alpine
+    command: redis-server --save "" --maxmemory 64mb --maxmemory-policy allkeys-lru
+    # Everything in the cache can be read again, so keep it off the disk.
+    tmpfs: /data
+    networks:
+      - cache_network
+
+  staff-panel:
+    profiles: [test-panel]
+    command: ["sh", "-ec", "php script/health-check.php --initialize && exec ./entrypoint.sh"]
+    image: amichiamoci/staff:v3.5.3@sha256:8b63e3e2b3a837722f34190671a6c1208523b7f00a7320d1fab5dcc9f626bd88
+    environment:
+      API_TOKEN: ${API_TOKEN:?Set the development API token}
+      MYSQL_HOST: mariadb
+      MYSQL_USER: root
+      MYSQL_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set a local database password}
+      MYSQL_DATABASE: amichiamoci
+      SMTP_HOST: mail
+      SMTP_PORT: "1025"
+      MAIL_OUTPUT_ADDRESS: staff-panel@example.invalid
+      TZ: Europe/Rome
+    volumes:
+      - staff_panel_data:/amichiamoci/data:rw
+      - ./staff-panel/health-check.php:/amichiamoci/script/health-check.php:ro
+    networks:
+      - mariadb_network
+      - staff_panel_network
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "php", "/amichiamoci/script/health-check.php"]
+      interval: 5s
+      timeout: 3s
+      retries: 24
+      start_period: 10s
+
+  # Collects every email sent by the Staff Panel and shows it at http://localhost:8025.
+  mail:
+    profiles: [test-panel]
+    image: axllent/mailpit:v1.27.8@sha256:6abc8e633df15eaf785cfcf38bae48e66f64beecdc03121e249d0f9ec15f0707
+    ports:
+      - 127.0.0.1:8025:8025
+    networks:
+      - staff_panel_network
+
+  phpmyadmin:
+    profiles: [test-panel]
+    image: phpmyadmin:5.2.3-apache@sha256:d83e1d3f616cee67a335bcf51010e3c2f62ada3d0afc9a9f6b765873c75e126a
+    ports:
+      - 127.0.0.1:8081:80
+    environment:
+      PMA_HOST: mariadb
+      PMA_LANG: it
+    networks:
+      - mariadb_network
+    depends_on:
+      mariadb:
+        condition: service_healthy
+
+  mariadb:
+    profiles: [test-panel]
+    image: mariadb:12
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: amichiamoci
+      TZ: Europe/Rome
+    networks:
+      - mariadb_network
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    healthcheck:
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      interval: 5s
+      timeout: 3s
+      retries: 24
+
+networks:
+  web_network:
+    driver: bridge
+  mariadb_network:
+    driver: bridge
+  upload_network:
+    driver: bridge
+  staff_panel_network:
+    driver: bridge
+  cache_network:
+    driver: bridge
+
+volumes:
+  app_logs:
+  existing_panel_logs:
+  app_uploads:
+  existing_panel_uploads:
+  staff_panel_data:
+  mariadb_data:

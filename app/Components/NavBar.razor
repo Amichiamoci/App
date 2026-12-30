@@ -1,0 +1,35 @@
+@using Microsoft.AspNetCore.Components.Routing
+
+<nav id="menu" class="main-nav" aria-label="Navigazione principale" hx-swap-oob="@(Update ? "outerMorph" : null)">
+    <ul class="list-unstyled mb-0">
+        @foreach (var (controller, action, label, icon) in Items)
+        {
+            <li>
+                <NavLink
+                    href="@Links.GetPathByAction(action, controller)"
+                    Match="@(controller == "Home" ? NavLinkMatch.All : NavLinkMatch.Prefix)"
+                    hx-preload="@(controller == "Competition" ? "mouseenter, touchstart" : null)"
+                >
+                    <i class="icon ti ti-@icon" aria-hidden="true"></i>
+                    <span>
+                        @label
+                    </span>
+                </NavLink>
+            </li>
+        }
+    </ul>
+</nav>
+
+@code {
+    /// <summary>True when htmx must update the menu already on the page, to mark the new current page.</summary>
+    [Parameter] public bool Update { get; set; }
+
+    private static readonly (string Controller, string Action, string Label, string Icon)[] Items =
+    [
+        ("Home", "Index", "Home", "home"),
+        ("Competition", "Matches", "Partite", "ball-football"),
+        ("Competition", "Rankings", "Classifiche", "trophy"),
+        ("Registration", "Index", "Iscrizione", "clipboard-list"),
+        ("Account", "Settings", "Account", "user")
+    ];
+}

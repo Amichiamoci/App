@@ -1,0 +1,28 @@
+@model RegisterForm
+@{
+    ViewData["Title"] = "Crea un account";
+}
+<section class="form-page">
+    <h1 class="icon-title" id="account-title" data-show-footer>
+        <span class="tile tone-green">
+            <i class="icon ti ti-user-plus" aria-hidden="true"></i>
+        </span>
+        Crea un account
+    </h1>
+    <form asp-action="Register" method="post" class="card card-body tone-green" aria-labelledby="account-title">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+        <div class="form-floating mb-3">
+            <input asp-for="Email" class="form-control" placeholder=" " autocomplete="username" />
+            <label asp-for="Email"></label>
+            <span asp-validation-for="Email" class="text-danger"></span>
+        </div>
+        <div class="form-floating mb-3">
+            <input asp-for="Password" class="form-control" placeholder=" " autocomplete="new-password" />
+            <label asp-for="Password"></label>
+            <span asp-validation-for="Password" class="text-danger"></span>
+        </div>
+        <button class="btn btn-primary align-self-start">
+            Crea un account
+        </button>
+    </form>
+</section>

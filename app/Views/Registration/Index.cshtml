@@ -1,0 +1,43 @@
+@model RegistrationState
+@{
+    ViewData["Title"] = "Iscrizione";
+}
+<div class="section-heading">
+    <h1 class="icon-title">
+        <span class="tile tone-purple">
+            <i class="icon ti ti-clipboard-heart" aria-hidden="true"></i>
+        </span>
+        Iscrizione
+    </h1>
+    <a class="btn btn-primary" asp-controller="Registration" asp-action="EditPerson">
+        <i class="icon ti ti-user-plus" aria-hidden="true"></i>
+        Aggiungi persona
+    </a>
+</div>
+<p class="sticker @(Model.Edition.AcceptsRegistrations ? "tone-green" : "tone-yellow")">
+    @if (Model.Edition.Year is null)
+    {
+        <span>
+            La prossima edizione è da definire.
+        </span>
+    }
+    else
+    {
+        <span>
+            @(Model.Edition.ParticipantsOpen ? "Iscrizioni aperte" : "Iscrizioni chiuse")
+        </span>
+    }
+</p>
+@if (Model.People.Length == 0)
+{
+    <p class="empty-state">
+        Non ci sono ancora persone che puoi gestire.
+        Se hai già partecipato, i tuoi dati potrebbero essere associati a un altro indirizzo email.
+    </p>
+}
+<div class="match-grid tone-cycle">
+    @foreach (var person in Model.People)
+    {
+        <component type="typeof(PersonCard)" render-mode="Static" param-Person="person" param-Edition="Model.Edition" />
+    }
+</div>

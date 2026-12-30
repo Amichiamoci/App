@@ -1,0 +1,35 @@
+@* Landing page for the links sent by the Staff Panel. Frontend/email-link.js reveals the form that matches the link. *@
+@{
+    ViewData["Title"] = "Conferma";
+}
+<section class="form-page">
+    <h1 class="icon-title">
+        <span class="tile tone-orange">
+            <i class="icon ti ti-mail-opened" aria-hidden="true"></i>
+        </span>
+        Continua su Amichiamoci
+    </h1>
+    <div data-email-link-missing>
+        <p>
+            Collegamento incompleto o già aperto. Apri di nuovo il messaggio ricevuto oppure richiedine un altro.
+        </p>
+        <noscript>
+            <p>
+                Per completare l’operazione attiva JavaScript nel browser.
+            </p>
+        </noscript>
+        <a class="btn" asp-action="Login">
+            Vai all’accesso
+        </a>
+    </div>
+    <form asp-action="Verify" method="post" class="card card-body" data-email-link="register" hidden>
+        <input type="hidden" name="token" data-email-link-token />
+        <p>
+            Conferma il tuo indirizzo email per completare la registrazione.
+        </p>
+        <button class="btn btn-primary align-self-start">
+            Conferma e accedi
+        </button>
+    </form>
+    <partial name="_NewPassword" model="new ResetPasswordForm()" />
+</section>

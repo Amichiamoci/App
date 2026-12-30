@@ -1,32 +1,17 @@
-###> symfony/framework-bundle ###
-/.env.local
-/.env.local.php
-/.env.*.local
-/config/secrets/prod/prod.decrypt.private.php
-/public/bundles/
-/var/
-/vendor/
-###< symfony/framework-bundle ###
+.env
+!/dev/.env
+.env.local
+.env.dev
+.env.prod
 
-###> phpunit/phpunit ###
-/phpunit.xml
-.phpunit.result.cache
-###< phpunit/phpunit ###
+**/bin/
+**/obj/
+**/node_modules/
+**/vendor/
+app/logs/
+app/wwwroot/assets/
+app/wwwroot/sw.js
+.dev-data/
+**/test-results/
+**/playwright-report/
 
-###> symfony/phpunit-bridge ###
-.phpunit.result.cache
-/phpunit.xml
-###< symfony/phpunit-bridge ###
-
-###> symfony/asset-mapper ###
-/public/assets/
-/assets/vendor/
-###< symfony/asset-mapper ###
-
-!/var/uploads/.htaccess
-
-demo/*.env
-
-###> liip/imagine-bundle ###
-/public/media/cache/
-###< liip/imagine-bundle ###

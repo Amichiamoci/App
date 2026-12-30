@@ -1,0 +1,38 @@
+@model Venue[]
+@{
+    ViewData["Title"] = "Mappa";
+}
+<h1 class="icon-title">
+    <span class="tile tone-teal">
+        <i class="icon ti ti-map-pin" aria-hidden="true"></i>
+    </span>
+    Mappa
+</h1>
+@if (Model.Length == 0)
+{
+    <p class="empty-state">
+        Nessun campo disponibile.
+    </p>
+}
+@if (Model.Any(venue => venue.HasCoordinates))
+{
+    <link rel="stylesheet" href="~/assets/map.css" asp-append-version="true" />
+    <script type="module" src="~/assets/map.js" asp-append-version="true"></script>
+    @* The tiles are requested only when the visitor opens the map. *@
+    <details class="mb-3">
+        <summary class="btn">
+            <i class="icon ti ti-map-2 text-teal" aria-hidden="true"></i>
+            Mappa dei campi
+        </summary>
+        <venue-map></venue-map>
+        <p class="map-error">
+            Mappa non disponibile. Consulta gli indirizzi dei campi.
+        </p>
+    </details>
+}
+<div class="match-grid tone-cycle">
+    @foreach (var venue in Model)
+    {
+        <component type="typeof(VenueCard)" render-mode="Static" param-Venue="venue" />
+    }
+</div>

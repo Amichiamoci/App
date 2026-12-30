@@ -1,0 +1,104 @@
+@model HomePage
+@inject IConfiguration Configuration
+@{
+    ViewData["Title"] = "Partite, classifiche e iscrizioni";
+
+    var refreshSeconds = Math.Clamp(Configuration.GetValue("LiveRefreshSeconds", 30), 10, 300);
+    // Visitors who play today find their own matches before the others.
+    var playsToday = Model.Personal is { Matches.Length: > 0 };
+    (string Controller, string Action, string Icon, string Tone, string Title, string Description)[] quickLinks =
+    [
+        ("Events", "Index", "confetti", "tone-red", "Eventi", "Feste, cene e altri appuntamenti"),
+        ("Competition", "Rankings", "trophy", "tone-yellow", "Classifiche", "Parrocchie e tornei"),
+        ("Home", "Map", "map-pin", "tone-teal", "Mappa", "Campi e indirizzi")
+    ];
+}
+
+<section class="hero @(Model.CompactBanner ? "compact" : null)" data-show-footer aria-labelledby="edition-heading">
+    <h1 id="edition-heading">
+        @if (Model.Edition.Year is { } year)
+        {
+            <span class="visually-hidden">
+                @($"Edizione {year} {Model.Edition.Motto}")
+            </span>
+            <component type="typeof(BigNumber)" render-mode="Static" param-Value="year" />
+            <span class="motto" aria-hidden="true">
+                @Model.Edition.Motto
+            </span>
+        }
+        else
+        {
+            <span class="motto">
+                Edizione da definire
+            </span>
+        }
+    </h1>
+    <div class="hero-actions">
+        @if (Model.Edition.Year is not null)
+        {
+            <span class="sticker @(Model.Edition.AcceptsRegistrations ? "tone-green" : "tone-yellow")">
+                @(Model.Edition.AcceptsRegistrations ? "Iscrizioni aperte" : "Iscrizioni chiuse")
+            </span>
+        }
+        @if (!Model.SignedIn)
+        {
+            <a hx-boost="false" class="btn btn-primary" asp-controller="Account" asp-action="Login">
+                Accedi
+            </a>
+        }
+        <a class="btn" asp-controller="Registration" asp-action="Index">
+            <i class="icon ti ti-clipboard-heart text-purple" aria-hidden="true"></i>
+            Iscrizione
+        </a>
+        <button type="button" class="btn" data-install hidden>
+            <i class="icon ti ti-device-mobile-heart text-orange" aria-hidden="true"></i>
+            Installa l’app
+        </button>
+    </div>
+</section>
+
+@if (playsToday)
+{
+    <partial name="_PersonalMatches" />
+}
+
+<section class="content-section" aria-labelledby="live-heading">
+    <div class="section-heading">
+        <h2 id="live-heading">
+            <i class="icon ti ti-flame-filled text-orange" aria-hidden="true"></i>
+            Partite in evidenza
+        </h2>
+        <a asp-controller="Competition" asp-action="Matches">
+            Tutte le partite
+        </a>
+    </div>
+    <div
+        hx-get="@Url.Action("Live")"
+        hx-trigger="every @(refreshSeconds)s"
+        hx-sync="drop"
+    >
+        <partial name="_LiveMatches" model="Model.Live" />
+    </div>
+</section>
+
+@if (!playsToday)
+{
+    <partial name="_PersonalMatches" />
+}
+
+<div class="quick-links">
+    @foreach (var (controller, action, icon, tone, title, description) in quickLinks)
+    {
+        <a class="card quick-link @tone" asp-controller="@controller" asp-action="@action">
+            <span class="tile">
+                <i class="icon ti ti-@icon" aria-hidden="true"></i>
+            </span>
+            <strong>
+                @title
+            </strong>
+            <span>
+                @description
+            </span>
+        </a>
+    }
+</div>

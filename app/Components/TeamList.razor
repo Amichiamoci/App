@@ -1,0 +1,18 @@
+<ul class="team-list">
+    @foreach (var team in Teams)
+    {
+        <li>
+            <a  class="btn"
+                href="@Links.GetPathByAction("Matches", "Competition", new { team = team.TeamId })"
+                title="Tutte le partite di @team.TeamName"
+            >
+                <i class="icon ti @team.Sport.Icon @team.Sport.Tone tone-text" aria-hidden="true"></i>
+                @team.TeamName · @team.Sport.Name
+            </a>
+        </li>
+    }
+</ul>
+
+@code {
+    [Parameter, EditorRequired] public required TeamEntry[] Teams { get; set; }
+}

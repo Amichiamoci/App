@@ -1,0 +1,8 @@
+# Tutte le pagine che non richiedono l’accesso possono essere esplorate e indicizzate.
+User-agent: *
+Allow: /
+Disallow: /account/password
+Disallow: /eventi/*/partecipa
+Disallow: /iscrizioni
+
+Sitemap: https://app.amichiamoci.it/sitemap.xml

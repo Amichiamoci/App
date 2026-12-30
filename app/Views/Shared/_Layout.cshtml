@@ -1,0 +1,164 @@
+@using Amichiamoci.App.Configuration
+@using Microsoft.AspNetCore.Mvc.Controllers
+@using Microsoft.Extensions.Options
+@inject IOptions<AndroidConfiguration> Android
+@inject IOptions<AppConfiguration> Settings
+@inject IOptions<SocialLinksConfiguration> Social
+@inject LinkGenerator Links
+@{
+    var title = ViewData["Title"];
+    var endpoint = Context.GetEndpoint()?.Metadata;
+    var succeeded = Context.Response.StatusCode == StatusCodes.Status200OK;
+
+    // Metadata for search engines and link previews, absent from private and error pages.
+    var publicPage = succeeded ? endpoint?.GetMetadata<PublicPageAttribute>() : null;
+
+    // Account pages load fully, so that prompts and partial updates never interrupt a login.
+    var enableNavigation = Context.Request.Method == "GET"
+        && endpoint?.GetMetadata<ControllerActionDescriptor>() is not { ControllerName: "Account", ActionName: not "Settings" };
+    var inviteToLogin = succeeded && SignedInUser.From(User) is null;
+}
+<!DOCTYPE html>
+<html lang="it-IT">
+    <head>
+        <meta charset="utf-8" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1, viewport-fit=cover"
+        />
+        <meta
+            name="color-scheme"
+            content="light dark"
+        />
+        <meta
+            name="theme-color"
+            content=""
+        />
+        <script src="~/assets/theme.js" asp-append-version="true"></script>
+        <title>@title - Amichiamoci</title>
+        @if (publicPage is not null)
+        {
+            // The preferred address of this page, which leaves out filters and alternative routes.
+            var canonicalUrl = Settings.Value.PublicAddress(Links.GetPathByAction(Context));
+            <meta name="description" content="@publicPage.Description" />
+            <link rel="canonical" href="@canonicalUrl" />
+            <meta property="og:type" content="website" />
+            <meta property="og:site_name" content="Amichiamoci" />
+            <meta property="og:locale" content="it_IT" />
+            <meta property="og:title" content="@title" />
+            <meta property="og:description" content="@publicPage.Description" />
+            <meta property="og:url" content="@canonicalUrl" />
+            <meta property="og:image" content="@Settings.Value.PublicAddress("/assets/brand/amichiamoci-512x512.png")" />
+        }
+        else
+        {
+            <meta name="robots" content="noindex" />
+        }
+        <link
+            rel="manifest"
+            href="/manifest.webmanifest"
+        />
+        <link
+            rel="icon"
+            href="~/assets/brand/amichiamoci-256x256.png" asp-append-version="true"
+        />
+        <link
+            rel="apple-touch-icon"
+            href="~/assets/brand/amichiamoci-180x180.png" asp-append-version="true"
+        />
+        <link
+            rel="stylesheet"
+            href="~/assets/site.css" asp-append-version="true"
+        />
+        <meta
+            name="htmx-config"
+            content='{"includeIndicatorCSS":false,"preload":{"autoBoost":false},"noSwap":[204,304,"4xx","5xx"]}'
+        />
+        <script
+            type="module"
+            src="~/assets/site.js" asp-append-version="true"
+        ></script>
+    </head>
+    <body
+        hx-boost:inherited="@(enableNavigation ? "target:'#contenuto' swap:'outerHTML show:top showTarget:body'" : null)"
+        hx-sync:inherited="body:replace"
+        data-android-app="@Android.Value.PackageName"
+    >
+        <a  href="#contenuto"
+            class="skip-link visually-hidden-focusable"
+            title="Vai al contenuto principale"
+        >
+            Vai al contenuto
+        </a>
+        <header class="site-header">
+            <div class="container-xl header-inner">
+                <a  class="brand"
+                    asp-controller="Home" asp-action="Index"
+                    title="Amichiamoci, pagina iniziale"
+                >
+                    <img
+                        src="~/assets/brand/amichiamoci-banner.svg" asp-append-version="true"
+                        width="140"
+                        height="47"
+                        alt="Amichiamoci"
+                    />
+                </a>
+                <component type="typeof(NavBar)" render-mode="Static" />
+            </div>
+        </header>
+        @RenderBody()
+        <footer class="site-footer">
+            <div class="container-xl d-flex flex-wrap gap-3 align-items-center py-3">
+                <a  asp-controller="Home" asp-action="Privacy" data-privacy target="_blank" rel="noopener noreferrer"
+                    title="Privacy"
+                >
+                    Privacy
+                </a>
+                <a  asp-controller="Home" asp-action="Credits"
+                    title="Crediti"
+                >
+                    Crediti
+                </a>
+                <button
+                    type="button"
+                    class="btn btn-link"
+                    data-cc="show-preferencesModal"
+                    title="Gestisci le preferenze cookie"
+                >
+                    Preferenze cookie
+                </button>
+                @if (Social.Value.Links.Any())
+                {
+                    <ul class="social-links list-unstyled d-flex gap-1 mb-0 ms-md-auto" aria-label="Amichiamoci sui social">
+                        @foreach (var link in Social.Value.Links)
+                        {
+                            <li>
+                                <a  href="@link.Url" target="_blank" rel="noopener noreferrer"
+                                    class="social-link"
+                                    title="@link.Label"
+                                    aria-label="@link.Label"
+                                >
+                                    <i class="icon ti @link.Icon" aria-hidden="true"></i>
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </footer>
+        @if (enableNavigation)
+        {
+            <pwa-install
+                use-local-storage
+                manual-apple
+                manual-chrome
+                manifest-url="/manifest.webmanifest"
+            ></pwa-install>
+            @if (inviteToLogin)
+            {
+                <partial name="_LoginDialog" />
+            }
+        }
+        <partial name="_ThemeDialog" />
+    </body>
+</html>

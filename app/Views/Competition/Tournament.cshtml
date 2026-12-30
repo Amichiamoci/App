@@ -1,0 +1,79 @@
+@model TournamentPage
+@{
+    ViewData["Title"] = Model.Tournament.Name;
+}
+<h1 class="icon-title">
+    <span class="tile @Model.Tournament.Sport.Tone">
+        <i class="icon ti @Model.Tournament.Sport.Icon" aria-hidden="true"></i>
+    </span>
+    @Model.Tournament.Name
+</h1>
+<p>
+    @Model.Tournament.Sport.Name · @Model.Tournament.Type
+</p>
+<section class="content-section" aria-labelledby="standings-heading">
+    <h2 id="standings-heading">
+        <i class="icon ti ti-trophy text-yellow" aria-hidden="true"></i>
+        Classifica
+    </h2>
+    @if (Model.Standings.Length > 0)
+    {
+        <div class="card @Model.Tournament.Sport.Tone">
+            <table class="table card-table">
+                <caption class="visually-hidden">
+                    Classifica di @Model.Tournament.Name
+                </caption>
+                <thead>
+                    <tr>
+                        <th scope="col">
+                            Squadra
+                        </th>
+                        <th scope="col">
+                            Punti
+                        </th>
+                        <th scope="col">
+                            Da giocare
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var team in Model.Standings)
+                    {
+                        <tr>
+                            <th scope="row">
+                                <a asp-controller="Competition" asp-action="Matches" asp-route-team="@team.TeamId">
+                                    @team.TeamName
+                                </a>
+                            </th>
+                            <td class="points">
+                                @(team.Points?.ToString() ?? "—")
+                            </td>
+                            <td>
+                                @(team.MatchesRemaining?.ToString() ?? "—") / @(team.MatchesPlanned?.ToString() ?? "—")
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <p class="empty-state">
+            La classifica di questo torneo non è ancora disponibile.
+        </p>
+        <component type="typeof(TeamList)" render-mode="Static" param-Teams="Model.Teams" />
+    }
+</section>
+<section class="content-section" aria-labelledby="matches-heading">
+    <h2 id="matches-heading">
+        <i class="icon ti ti-calendar-event text-orange" aria-hidden="true"></i>
+        Partite
+    </h2>
+    <component
+        type="typeof(MatchCards)"
+        render-mode="Static"
+        param-List="Model.Matches"
+        param-EmptyText="@("Nessuna partita in programma per questo torneo.")"
+    />
+</section>

@@ -1,7 +1,0 @@
-{% extends 'base.html.twig' %}
-
-{% block title %}Squadra{% endblock %}
-{% block description %}Dettagli sulla squadra {{ team.Name|upper }} {% endblock %}
-{% block body %}
-    {% include 'teams/public.html.twig' with { 'team': team } %}
-{% endblock %}

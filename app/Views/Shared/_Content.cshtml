@@ -1,0 +1,25 @@
+@using Amichiamoci.App.Controllers
+@{
+    // htmx replaces and focuses only the main content, and marks the current page in the menu, when moving between pages.
+    var fragment = Context.Request.Headers["HX-Target"] == "main#contenuto"
+        || Context.Request.Headers["HX-History-Restore-Request"] == "true";
+    Layout = fragment ? null : "_Layout";
+    Context.Response.Headers.Append("Vary", "HX-Target, HX-History-Restore-Request");
+}
+@if (fragment)
+{
+    <title>
+        @ViewData["Title"] - Amichiamoci
+    </title>
+    <component type="typeof(NavBar)" render-mode="Static" param-Update="true" />
+}
+<main id="contenuto" tabindex="-1" class="container-xl content" autofocus="@fragment" hx-history-elt>
+    @if (TempData[PageExtensions.Notice] is string notice)
+    {
+        <p class="alert notice" role="status">
+            <i class="icon ti ti-confetti" aria-hidden="true"></i>
+            @notice
+        </p>
+    }
+    @RenderBody()
+</main>

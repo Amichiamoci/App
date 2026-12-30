@@ -1,0 +1,47 @@
+<article class="card">
+    <div class="card-body">
+        <div class="card-heading">
+            <span class="date-tile" aria-hidden="true">
+                <strong>
+                    @Event.StartsAt.Day
+                </strong>
+                @Event.StartsAt.ToString("MMM")
+            </span>
+            <h2 class="h3">
+                @Event.Name
+            </h2>
+        </div>
+        <p>
+            <i class="icon ti ti-clock-filled text-orange" aria-hidden="true"></i>
+            @Event.StartsAt.ToString("dddd d MMMM · HH:mm")
+            <br />
+            <i class="icon ti ti-map-pin-filled text-red" aria-hidden="true"></i>
+            @Event.Place
+        </p>
+        @if (!string.IsNullOrWhiteSpace(Event.Description))
+        {
+            <div>
+                @EventDescription.Render(Event.Description)
+            </div>
+        }
+        @if (Event.AcceptsRegistrations)
+        {
+            <a  class="btn btn-primary"
+                hx-boost="false"
+                href="@Links.GetPathByAction("Signup", "Events", new { id = Event.Id })"
+            >
+                @(Event.RegistrationLabel ?? "Partecipa")
+            </a>
+        }
+        else if (Event.RegistrationLabel is not null)
+        {
+            <p class="text-warning-emphasis mb-0">
+                Iscrizioni chiuse
+            </p>
+        }
+    </div>
+</article>
+
+@code {
+    [Parameter, EditorRequired] public required ScheduledEvent Event { get; set; }
+}

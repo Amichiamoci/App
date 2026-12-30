@@ -1,0 +1,76 @@
+@model EventSignupPage
+@{
+    ViewData["Title"] = Model.Event.Name;
+}
+<section class="form-page">
+    <h1 class="icon-title">
+        <span class="tile tone-red">
+            <i class="icon ti ti-confetti" aria-hidden="true"></i>
+        </span>
+        @Model.Event.Name
+    </h1>
+    <p class="text-secondary">
+        <i class="icon ti ti-clock-filled text-orange" aria-hidden="true"></i>
+        @Model.Event.StartsAt.ToString("dddd d MMMM · HH:mm")
+        <br />
+        <i class="icon ti ti-map-pin-filled text-red" aria-hidden="true"></i>
+        @Model.Event.Place
+    </p>
+    @if (!Model.Event.AcceptsRegistrations)
+    {
+        <p class="alert alert-info">
+            Le iscrizioni a questo evento sono chiuse.
+        </p>
+        <a class="btn" asp-action="Index">
+            Torna agli eventi
+        </a>
+    }
+    else if (Model.People.Length == 0)
+    {
+        <p class="empty-state">
+            Per partecipare aggiungi prima i dati di una persona.
+        </p>
+        <a class="btn btn-primary" asp-controller="Registration" asp-action="EditPerson" asp-route-id="">
+            Aggiungi persona
+        </a>
+    }
+    else
+    {
+        <form asp-action="Signup" asp-route-id="@Model.Event.Id" method="post" hx-boost="false" class="card card-body tone-red">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3" role="alert"></div>
+            <div class="form-floating mb-3">
+                <select
+                    asp-for="Form.PersonId"
+                    asp-items="@(new SelectList(Model.People, nameof(Person.Id), nameof(Person.Name)))"
+                    class="form-select"
+                ></select>
+                <label asp-for="Form.PersonId"></label>
+                <span asp-validation-for="Form.PersonId" class="text-danger"></span>
+            </div>
+            <div class="form-floating mb-3">
+                <input asp-for="Form.Attendees" class="form-control" placeholder=" " inputmode="numeric" />
+                <label asp-for="Form.Attendees"></label>
+                <span asp-validation-for="Form.Attendees" class="text-danger"></span>
+            </div>
+            @if (Model.Event.AsksFoodNeeds)
+            {
+                <div class="form-floating mb-3">
+                    <textarea asp-for="Form.FoodNeeds" class="form-control" placeholder=" "></textarea>
+                    <label asp-for="Form.FoodNeeds"></label>
+                    <span asp-validation-for="Form.FoodNeeds" class="text-danger"></span>
+                </div>
+            }
+            <p class="text-secondary">
+                Se avevi già iscritto questa persona, il nuovo invio sostituisce il precedente.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                <button class="btn btn-primary">
+                    @(Model.Event.RegistrationLabel ?? "Partecipa")
+                </button>
+                <a class="btn" asp-action="Index">
+                    Indietro
+                </a>
+            </div>
+        </form>
+    }
+</section>

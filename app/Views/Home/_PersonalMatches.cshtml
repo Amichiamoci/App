@@ -1,0 +1,41 @@
+@model HomePage
+<section class="content-section" aria-labelledby="personal-heading">
+    <div class="section-heading">
+        <h2 id="personal-heading">
+            <i class="icon ti ti-star-filled text-yellow" aria-hidden="true"></i>
+            Le tue partite di oggi
+        </h2>
+        @if (Model.SignedIn)
+        {
+            <a asp-controller="Competition" asp-action="Matches" asp-route-mine="true">
+                Tutte le tue partite
+            </a>
+        }
+    </div>
+    @if (!Model.SignedIn)
+    {
+        <p class="empty-state">
+            <a hx-boost="false" asp-controller="Account" asp-action="Login">
+                Accedi
+            </a>
+            per vedere le partite delle tue squadre.
+        </p>
+    }
+    else if (Model.Personal is { } personal)
+    {
+        <component
+            type="typeof(MatchCards)"
+            render-mode="Static"
+            param-List="personal"
+            param-EmptyText="@("Nessuna partita in programma per te oggi.")"
+        />
+    }
+    else
+    {
+        <p class="empty-state">
+            Partite personali non disponibili. Riprova tra poco o
+            <a hx-boost="false" asp-controller="Account" asp-action="Login">
+                accedi di nuovo</a>.
+        </p>
+    }
+</section>
