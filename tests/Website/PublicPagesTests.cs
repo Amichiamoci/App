@@ -39,7 +39,7 @@ public sealed class PublicPagesTests : IDisposable
     public async Task MatchCardsShowScoresForfeitsAndMissingDates()
     {
         var page = await browser.Open("/partite");
-        Assert.Equal(["sab 20 giu · 17:30", "Da definire"], page.Texts(".match-card .sticker"));
+        Assert.Equal(["sab 20 giu 17:30", "Da definire"], page.Texts(".match-card .sticker"));
         Assert.Equal(["Aquile 25 · 25", "Falchi 18 · 22", "Gabbiani", "Falchi"], page.Texts(".match-card .match-team"));
         Assert.Equal(["Vittoria a tavolino · Falchi"], page.Texts(".match-card p"));
     }

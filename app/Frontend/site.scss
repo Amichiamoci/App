@@ -631,8 +631,13 @@ details.card[open]::before {
     }
 
     .sticker {
-        max-width: 50%;
+        flex-shrink: 0;
+        max-width: 7rem;
+        padding-inline: .5rem;
         font-size: .8rem;
+        line-height: 1.25;
+        text-align: center;
+        white-space: pre-line;
     }
 }
 

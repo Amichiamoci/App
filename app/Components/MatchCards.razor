@@ -76,10 +76,11 @@
         (match.AwayTeam, match.Scores.Select(score => score.Away))
     ];
 
+    /// <summary>The date and, on a second line, the time.</summary>
     private static string Schedule(Match match) => match switch
     {
-        { Date: { } date, Time: { } time } => $"{date:ddd d MMM} · {time:HH:mm}",
-        { Date: { } date } => $"{date:ddd d MMM} · orario da definire",
+        { Date: { } date, Time: { } time } => $"{date:ddd d MMM}\n{time:HH:mm}",
+        { Date: { } date } => $"{date:ddd d MMM}\norario da definire",
         _ => "Da definire"
     };
 }
