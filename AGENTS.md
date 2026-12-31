@@ -7,7 +7,7 @@ Build the next Amichiamoci App, a public non-commercial charity event PWA for pa
 Prioritize maintainability, simple deployment, mobile UX, privacy and low resource/JS use for ~1,000 users. Prefer libraries/framework features.
 
 - Read this file, existing repository instructions and the relevant code before making changes. Preserve working features and established branding unless a requirement explicitly changes them. Inspect the legacy App's controllers, templates, translations, assets, authentication, data migration needs and PWA configuration before replacing them. Do not blindly reproduce obsolete API calls or security assumptions.
-- Write the root `README.md` in Italian. It is the only exception to the next rule.
+- Write the root `README.md` and `dev/DOCKER.md` in Italian. They are the only exceptions to the next rule.
 - Write identifiers, source comments, developer documentation and commit messages in English; all user-visible UI, validation, errors, emails, prompts and accessibility labels must be in Italian (`it-IT`).
 - Never write "Staff" alone, because it also means the people who organize the event.
   Write "Staff API" for requests, sessions, data and errors, with the `StaffApi` prefix in identifiers.
@@ -334,7 +334,8 @@ Document real build/test commands (`dotnet restore/build/test`, `npm ci`, `npm r
 Keep the workflows in `.github/workflows` aligned with those of the Staff Panel.
 Every push to `main` runs all the tests and publishes the `nightly` images, and a GitHub release publishes both images with its tag and `latest`.
 On those pushes, `tests.yml` runs only when called by `docker-nightly.yml`, whose result is the one shown by the README badge.
-A stable release also updates the Docker Hub pages through `docker-readme.yml`, with the introduction and the `Produzione`, `Configurazione` and `Licenza` sections of the README, which must stay within 25,000 bytes.
+A stable release also publishes `dev/DOCKER.md` as the Docker Hub page of both images through `docker-readme.yml`.
+Keep that page brief, with absolute links, PNG images only and no HTML, and update it when a tag, port, volume or main variable changes.
 Create releases with the manual `release.yml` workflow, which tags the tested commit.
 The nightly workflow rebuilds an image only when the hash of its sources differs from the one in the label of the published image, so list every new build input of an image under `sources` in `docker.yml`.
 CI should build, test, check dependencies and optionally report API drift. Use mocks/sandbox only, never production mutation endpoints or real participant data. Test mobile/desktop browsers and manually verify iOS/Android PWA behavior.

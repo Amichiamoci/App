@@ -27,34 +27,6 @@ jobs:
         with:
           persist-credentials: false
 
-      # Docker Hub accepts 25,000 bytes, less than the whole README.
-      # Keep the introduction and the sections for those who run the images, and point the relative links to GitHub.
-      - name: Prepare the page
-        env:
-          REPOSITORY: ${{ github.repository }}
-        run: |
-          {
-            awk '/^## / { keep = /(Produzione|Configurazione|Licenza)$/ } NR == 1 { keep = 1 } keep' README.md \
-              | sed -E \
-                -e "s@\]\(#@](https://github.com/$REPOSITORY#@g" \
-                -e "s@\]\(([^):]+)\)@](https://github.com/$REPOSITORY/blob/main/\1)@g" \
-                -e "s@src=\"\.github/@src=\"https://raw.githubusercontent.com/$REPOSITORY/main/.github/@g"
-            echo
-            echo "**Questa pagina è un estratto: leggi [il README completo su GitHub](https://github.com/$REPOSITORY#readme).**"
-          } > docker-hub.md
-          size="$(wc -c < docker-hub.md)"
-          echo "Page size: $size bytes"
-          if (( size > 25000 )); then
-            echo '::error::The page exceeds the 25,000 bytes accepted by Docker Hub.'
-            exit 1
-          fi
-          for section in Produzione Configurazione Licenza; do
-            if ! grep -q "^## .*$section\$" docker-hub.md; then
-              echo "::error::The README has no section named $section."
-              exit 1
-            fi
-          done
-
       - name: Update the page
         uses: peter-evans/dockerhub-description@v5
         with:
@@ -62,4 +34,4 @@ jobs:
           # Editing a page requires a token with the read, write and delete scope.
           password: ${{ secrets.DOCKER_HUB_PASSWORD }}
           repository: amichiamoci/${{ matrix.image }}
-          readme-filepath: docker-hub.md
+          readme-filepath: dev/DOCKER.md
