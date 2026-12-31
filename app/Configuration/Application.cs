@@ -16,7 +16,7 @@ public sealed class AppConfiguration
     /// <summary>Attempts for read requests. Writes are always sent once.</summary>
     public int ReadAttempts { get; set; } = 2;
 
-    public string VirtualFileSystem { get; set; } = "http://files";
+    public string VirtualFileSystem { get; set; } = "http://files:8080";
 
     /// <summary>Address of a page of this app as seen from the Internet.</summary>
     public string PublicAddress(string? path) => PublicBaseUrl.TrimEnd('/') + path;

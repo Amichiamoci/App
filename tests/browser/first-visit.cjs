@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 
-const base = 'http://localhost';
+const base = 'http://localhost:8080';
 // Matches Android__PackageName in dev/.env.
 const androidApp = 'it.amichiamoci.test';
 

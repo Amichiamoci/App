@@ -42,15 +42,14 @@ RUN dotnet publish --no-restore -c "$BUILD_CONFIGURATION" -o /publish --no-self-
 FROM base
 WORKDIR /amichiamoci
 COPY --from=build /publish .
-# Docker lets unprivileged users open port 80.
 RUN adduser -D amichiamoci \
  && install -d -m 0700 -o amichiamoci -g amichiamoci logs
 # Rotating log of the received requests.
 VOLUME ["/amichiamoci/logs"]
 USER amichiamoci
 
-EXPOSE 80
-ENV ASPNETCORE_HTTP_PORTS=80
+EXPOSE 8080
+ENV ASPNETCORE_HTTP_PORTS=8080
 
-HEALTHCHECK --interval=10s --timeout=3s --retries=5 CMD curl -fsS http://127.0.0.1/health/live || exit 1
+HEALTHCHECK --interval=10s --timeout=3s --retries=5 CMD curl -fsS http://127.0.0.1:8080/health/live || exit 1
 ENTRYPOINT ["dotnet", "Amichiamoci.App.dll"]

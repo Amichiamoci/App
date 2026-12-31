@@ -9,7 +9,7 @@ require dirname(__DIR__) . '/vendor/autoload.php';
 use setasign\Fpdi\Fpdi;
 use setasign\Fpdi\PdfParser\StreamReader;
 
-const SERVICE = 'http://127.0.0.1';
+const SERVICE = 'http://127.0.0.1:8080';
 const FOLDER = '/data/files';
 
 /** Uploads the files and returns the status and body of the answer. Null removes a field from the form. */

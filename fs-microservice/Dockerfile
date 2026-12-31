@@ -25,9 +25,8 @@ RUN adduser -D -H -u 33 amichiamoci \
     && install -d -m 0700 -o amichiamoci -g amichiamoci /data/files
 VOLUME [ "/data/files" ]
 
-# Docker lets unprivileged users open port 80.
 USER amichiamoci
-EXPOSE 80
+EXPOSE 8080
 STOPSIGNAL SIGTERM
 HEALTHCHECK --interval=10s --timeout=3s CMD ["/usr/local/bin/upload-ready"]
-CMD ["php", "-S", "0.0.0.0:80", "-t", "public", "public/index.php"]
+CMD ["php", "-S", "0.0.0.0:8080", "-t", "public", "public/index.php"]

@@ -76,7 +76,7 @@ Declare with `VOLUME` in each Dockerfile every folder that must outlive the cont
 Share the same `DataProtection__Secrets` values across all instances.
 Mount a dedicated upload volume only in VirtualFS for local storage.
 Send uploads from the app to VirtualFS over private HTTP and keep temporary files private to the processing service.
-In both images, listen on port 80 and run as the unprivileged `amichiamoci` user, with explicit filesystem permissions.
+In both images, listen on port 8080 and run as the unprivileged `amichiamoci` user, with explicit filesystem permissions.
 Provide suitable container build files, health checks and graceful shutdown.
 Provide development Docker Compose in `dev/` for local integration of both services, with internal HTTP, health checks, persistent development storage and sample environment variables.
 Use plain HTTP in development and publish the app on localhost port 8080, phpMyAdmin on 8081 and the Mailpit inbox on 8025.

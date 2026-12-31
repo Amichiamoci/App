@@ -13,8 +13,8 @@ docker compose -f dev/docker-compose.yml up --build --wait app
 ```
 
 To run VirtualFS alone, replace `app` with `files` in that command.
-Containers on the `uploads` network reach the service at `http://files`.
-It listens on port 80 as the unprivileged user `amichiamoci`, whose ID 33 owns the upload volume.
+Containers on the `uploads` network reach the service at `http://files:8080`.
+It listens on port 8080 as the unprivileged user `amichiamoci`, whose ID 33 owns the upload volume.
 The service has no published host port or application-level authentication, so only trusted callers should join this network.
 Local storage works without credentials and persists in the `app_uploads` volume at `/data/files`.
 
@@ -51,7 +51,7 @@ docker compose -f dev/docker-compose.yml exec -T app curl --silent --show-error 
   --form-string 'schemes[]=drive:///' \
   --form-string 'schemes[]=app:///' \
   --form-string 'preferred=drive:///' \
-  http://files/store < example.pdf
+  http://files:8080/store < example.pdf
 ```
 
 This writes to the indicated destination, so generate a unique name for each real upload.

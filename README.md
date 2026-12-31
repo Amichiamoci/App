@@ -372,7 +372,7 @@ chmod 600 app.env files.env
 
 ### 4. Scegli il proxy
 
-L’app risponde in HTTP sulla porta 80 del container e ha bisogno di un proxy che offra HTTPS ai visitatori.
+L’app risponde in HTTP sulla porta 8080 del container e ha bisogno di un proxy che offra HTTPS ai visitatori.
 Scegli **uno** degli esempi e salva la sua parte YAML come `docker-compose.override.yml`, accanto a `docker-compose.yml`: Compose unisce i due file da solo.
 
 <details>
@@ -391,7 +391,7 @@ services:
       - traefik.http.routers.amichiamoci.rule=Host(`app.example.org`)
       - traefik.http.routers.amichiamoci.entrypoints=https
       - traefik.http.routers.amichiamoci.tls.certresolver=letsencrypt
-      - traefik.http.services.amichiamoci.loadbalancer.server.port=80
+      - traefik.http.services.amichiamoci.loadbalancer.server.port=8080
 
   traefik:
     image: traefik:v3.8
@@ -463,7 +463,7 @@ Il dominio deve essere gestito da Cloudflare.
            condition: service_healthy
    ```
 
-4. Dopo aver avviato i container, aggiungi al tunnel una **Published application** con il tuo dominio e `http://app` come **Service URL**.
+4. Dopo aver avviato i container, aggiungi al tunnel una **Published application** con il tuo dominio e `http://app:8080` come **Service URL**.
 
 </details>
 
@@ -481,7 +481,7 @@ services:
     environment:
       TrustedProxies: 10.0.0.10
     ports:
-      - 10.0.0.11:8080:80
+      - 10.0.0.11:8080:8080
 ```
 
 Sul **bilanciatore** aggiungi questa configurazione, per esempio in `/etc/nginx/conf.d/amichiamoci.conf`.
@@ -609,7 +609,7 @@ L’app non parte se manca un’impostazione obbligatoria o se un valore non è 
 
 | Variabile | Significato | Predefinito |
 | --- | --- | --- |
-| `Application__VirtualFileSystem` | Indirizzo privato di VirtualFS. | `http://files` |
+| `Application__VirtualFileSystem` | Indirizzo privato di VirtualFS. | `http://files:8080` |
 | `Uploads__MaxFileMegabytes` | Dimensione massima di ogni file, in MiB. | 16 |
 | `Uploads__MaxRequestMegabytes` | Dimensione massima di un intero invio, in MiB. Deve superare quella di un file. | 48 |
 

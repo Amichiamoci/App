@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 
-const base = 'http://localhost';
+const base = 'http://localhost:8080';
 const logo = page => page.locator('.sky .balloon[data-year]:not(.popped)').first();
 const plain = page => page.locator('.sky .balloon:not([data-year]):not(.popped)').first();
 

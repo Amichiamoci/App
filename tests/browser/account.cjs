@@ -3,7 +3,7 @@
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 
-const base = 'http://localhost';
+const base = 'http://localhost:8080';
 const mail = process.env.MAIL_URL ?? 'http://mail:8025';
 const email = `browser-${Date.now()}@example.invalid`;
 

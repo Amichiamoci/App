@@ -11,7 +11,7 @@ async function check(browser) {
     });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    const base = 'http://localhost';
+    const base = 'http://localhost:8080';
     const requests = [];
     page.on('request', request => requests.push(new URL(request.url()).pathname));
     await page.goto(base);
@@ -166,7 +166,7 @@ async function check(browser) {
 
 async function checkBanner(browser) {
     const page = await browser.newPage({ viewport: { width: 390, height: 500 } });
-    await page.goto('http://localhost/');
+    await page.goto('http://localhost:8080/');
     const banner = page.locator('.hero');
     const height = async () => (await banner.boundingBox()).height;
     const full = await height();
@@ -203,7 +203,7 @@ async function checkMap(browser) {
     });
     const page = await context.newPage();
     page.setDefaultTimeout(5000);
-    await page.goto('http://localhost/');
+    await page.goto('http://localhost:8080/');
     await page.getByText('Ho capito', { exact: true }).click();
     const map = page.locator('venue-map');
     const openMap = async () => {
@@ -219,7 +219,7 @@ async function checkMap(browser) {
     assert.equal(referrers.length, 0, 'The tiles must wait for the visitor to open the map.');
     await page.getByText('Mappa dei campi').click();
     await page.locator('.leaflet-tile-loaded').first().waitFor();
-    assert.deepEqual([...new Set(referrers)], ['http://localhost/']);
+    assert.deepEqual([...new Set(referrers)], ['http://localhost:8080/']);
     assert.equal(await map.locator('.venue-marker').count(), 2);
     assert.ok(await map.getByRole('link', { name: 'Collaboratori di OpenStreetMap' }).isVisible());
     assert.ok(await page.locator('.map-error').isHidden());
