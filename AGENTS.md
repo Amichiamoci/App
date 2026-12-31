@@ -333,7 +333,7 @@ Keep the test of VirtualFS limited to the behavior stated in its README.
 Document real build/test commands (`dotnet restore/build/test`, `npm ci`, `npm run build`, `composer install` and PHP tests).
 Keep the workflows in `.github/workflows` aligned with those of the Staff Panel.
 Every push to `main` runs all the tests and publishes the `nightly` images, and a GitHub release publishes both images with its tag and `latest`.
-`tests.yml` also runs by itself on those pushes, because the README badge ignores the runs called by other workflows.
+On those pushes, `tests.yml` runs only when called by `docker-nightly.yml`, whose result is the one shown by the README badge.
 Create releases with the manual `release.yml` workflow, which tags the tested commit.
 The nightly workflow rebuilds an image only when the hash of its sources differs from the one in the label of the published image, so list every new build input of an image under `sources` in `docker.yml`.
 CI should build, test, check dependencies and optionally report API drift. Use mocks/sandbox only, never production mutation endpoints or real participant data. Test mobile/desktop browsers and manually verify iOS/Android PWA behavior.

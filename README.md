@@ -21,7 +21,7 @@
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 
 [![Stato dell’app](https://img.shields.io/website?url=https%3A%2F%2Fapp.amichiamoci.it&label=app&up_message=online&down_message=offline)](https://app.amichiamoci.it "Vai all’app")
-[![Esito dei test](https://img.shields.io/github/actions/workflow/status/Amichiamoci/App/tests.yml?branch=main&label=test)](https://github.com/Amichiamoci/App/actions/workflows/tests.yml "Vai ai test")
+[![Esito dei test e della pubblicazione nightly](https://img.shields.io/github/actions/workflow/status/Amichiamoci/App/docker-nightly.yml?branch=main&label=nightly)](https://github.com/Amichiamoci/App/actions/workflows/docker-nightly.yml "Vai ai test e alle pubblicazioni nightly")
 
 </div>
 

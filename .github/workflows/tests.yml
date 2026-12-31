@@ -1,10 +1,7 @@
 name: Tests (Docker)
 
 on:
-  # Runs called by other workflows do not count for the badge in the README.
-  push:
-    branches:
-      - main
+  # The nightly workflow runs these tests on every push to main.
   workflow_dispatch:
   workflow_call:
 
