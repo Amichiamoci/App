@@ -334,6 +334,7 @@ Document real build/test commands (`dotnet restore/build/test`, `npm ci`, `npm r
 Keep the workflows in `.github/workflows` aligned with those of the Staff Panel.
 Every push to `main` runs all the tests and publishes the `nightly` images, and a GitHub release publishes both images with its tag and `latest`.
 On those pushes, `tests.yml` runs only when called by `docker-nightly.yml`, whose result is the one shown by the README badge.
+A stable release also updates the Docker Hub pages through `docker-readme.yml`, with the introduction and the `Produzione`, `Configurazione` and `Licenza` sections of the README, which must stay within 25,000 bytes.
 Create releases with the manual `release.yml` workflow, which tags the tested commit.
 The nightly workflow rebuilds an image only when the hash of its sources differs from the one in the label of the published image, so list every new build input of an image under `sources` in `docker.yml`.
 CI should build, test, check dependencies and optionally report API drift. Use mocks/sandbox only, never production mutation endpoints or real participant data. Test mobile/desktop browsers and manually verify iOS/Android PWA behavior.
